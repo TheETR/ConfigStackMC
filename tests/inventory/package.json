@@ -1,0 +1,9 @@
+{
+  "name": "configstackmc-inventory-tests",
+  "private": true,
+  "description": "Moves items around on a real server with a vanilla-like client and checks that nothing appears or disappears.",
+  "dependencies": {
+    "mineflayer": "4.39.0",
+    "rcon-client": "4.2.5"
+  }
+}

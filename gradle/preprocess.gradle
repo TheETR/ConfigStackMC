@@ -1,0 +1,112 @@
+// Lets one set of Fabric sources serve every Minecraft version from 1.14.4 to 26.x.
+//
+// Minecraft renames and moves things between versions, so a few spots in the Fabric code have
+// variants, marked with comment lines:
+//
+//   //#if MC >= 1.19.3
+//   ... code for 1.19.3 and newer ...
+//   //#elseif MC >= 1.19
+//   ... code for 1.19 to 1.19.2 ...
+//   //#else
+//   ... code for older versions ...
+//   //#endif
+//
+// Conditions compare MC with a version using >=, >, <=, < or ==, and can be joined with &&.
+// Before compiling, the lines of every branch that does not apply to the Minecraft version being
+// built are blanked out (line numbers stay the same, so stack traces still point to the right line).
+// The project that applies this script must set ext.preprocessMinecraftVersion first.
+
+def minecraft = project.ext.preprocessMinecraftVersion as String
+def sourceDir = rootProject.file('fabric/src/main/java')
+def outputDir = layout.buildDirectory.dir('preprocessed/java')
+
+def versionParts = { String version ->
+    def parts = version.tokenize('.').collect { it as int }
+    while (parts.size() < 3) parts << 0
+    parts
+}
+def compare = { String a, String b ->
+    def left = versionParts(a)
+    def right = versionParts(b)
+    for (int i = 0; i < 3; i++) {
+        if (left[i] != right[i]) return left[i] <=> right[i]
+    }
+    0
+}
+def evaluate = { String condition, String file, int lineNumber ->
+    condition.split('&&').every { String part ->
+        def match = part.trim() =~ /^MC\s*(>=|<=|==|>|<)\s*([0-9.]+)$/
+        if (!match.matches()) throw new GradleException("${file}:${lineNumber}: cannot read condition '${part.trim()}'")
+        int c = compare(minecraft, match.group(2))
+        switch (match.group(1)) {
+            case '>=': return c >= 0
+            case '<=': return c <= 0
+            case '>': return c > 0
+            case '<': return c < 0
+            default: return c == 0
+        }
+    }
+}
+
+def preprocess = tasks.register('preprocessFabricSources') {
+    inputs.dir(sourceDir)
+    inputs.property('minecraftVersion', minecraft)
+    outputs.dir(outputDir)
+    doLast {
+        def out = outputDir.get().asFile
+        out.deleteDir()
+        sourceDir.eachFileRecurse(groovy.io.FileType.FILES) { File file ->
+            def relative = sourceDir.toPath().relativize(file.toPath()).toString()
+            def target = new File(out, relative)
+            target.parentFile.mkdirs()
+            if (!file.name.endsWith('.java')) {
+                target.bytes = file.bytes
+                return
+            }
+            // Each open //#if keeps: is the current branch active, has any branch been taken, was the parent active.
+            def stack = []
+            def lines = []
+            file.readLines('UTF-8').eachWithIndex { String line, int index ->
+                def trimmed = line.trim()
+                def lineNumber = index + 1
+                boolean active = stack.every { it.active }
+                if (trimmed.startsWith('//#if ')) {
+                    boolean result = active && evaluate(trimmed.substring(6), relative, lineNumber)
+                    stack << [active: result, taken: result, parent: active]
+                    lines << ''
+                } else if (trimmed.startsWith('//#elseif ')) {
+                    if (stack.isEmpty()) throw new GradleException("${relative}:${lineNumber}: //#elseif without //#if")
+                    def top = stack[-1]
+                    boolean result = top.parent && !top.taken && evaluate(trimmed.substring(10), relative, lineNumber)
+                    top.active = result
+                    top.taken = top.taken || result
+                    lines << ''
+                } else if (trimmed == '//#else') {
+                    if (stack.isEmpty()) throw new GradleException("${relative}:${lineNumber}: //#else without //#if")
+                    def top = stack[-1]
+                    top.active = top.parent && !top.taken
+                    top.taken = true
+                    lines << ''
+                } else if (trimmed == '//#endif') {
+                    if (stack.isEmpty()) throw new GradleException("${relative}:${lineNumber}: //#endif without //#if")
+                    stack.remove(stack.size() - 1)
+                    lines << ''
+                } else {
+                    lines << (active ? line : '')
+                }
+            }
+            if (!stack.isEmpty()) throw new GradleException("${relative}: //#if without //#endif")
+            target.setText(lines.join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [outputDir]
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn preprocess
+}

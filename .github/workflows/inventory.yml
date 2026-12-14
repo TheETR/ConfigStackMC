@@ -1,0 +1,170 @@
+name: Inventory safety
+
+# Starts real Paper and Fabric servers with the plugin and moves items around with a client that, like a
+# vanilla game, predicts clicks with the vanilla stack sizes. Each scenario checks that no item
+# appears or disappears and that the client shows what the server has once the click is done.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'common/**'
+      - 'paper/**'
+      - 'fabric/**'
+      - 'fabric-legacy/**'
+      - 'tests/inventory/**'
+      - '.github/workflows/inventory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Paper jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - run: |
+          chmod +x ./gradlew
+          ./gradlew :paper:jar --configure-on-demand --no-daemon \
+            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64 -PjavaVersion=21
+          cp "$(find paper/build/libs -maxdepth 1 -name '*-paper.jar' | head -n 1)" paper.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-jar
+          path: paper.jar
+          retention-days: 3
+
+  scenarios:
+    name: Paper ${{ matrix.server }} with a ${{ matrix.client }} client${{ matrix.via && ' (ViaVersion)' || '' }}
+    needs: plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { server: '1.16.5', client: '1.16.5', java: '11' }
+          - { server: '1.20.4', client: '1.20.4', java: '17' }
+          - { server: '1.21.4', client: '1.21.4', java: '21' }
+          - { server: '1.21.4', client: '1.16.5', java: '21', via: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paper-jar
+      - name: ViaVersion and ViaBackwards
+        if: matrix.via
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p via
+          for repo in ViaVersion/ViaVersion ViaVersion/ViaBackwards; do
+            gh release download --repo "$repo" --pattern '*.jar' --dir via
+          done
+          ls via
+      - name: Run the scenarios
+        working-directory: tests/inventory
+        run: |
+          npm install --no-audit --no-fund --silent
+          extra=()
+          # The test client cannot open block windows through ViaVersion, so those cases are skipped there.
+          if [ -d ../../via ]; then extra=(../../via/*.jar); export SKIP_BLOCK_WINDOWS=1; fi
+          ./run-paper.sh '${{ matrix.server }}' '${{ matrix.client }}' ../../paper.jar "${extra[@]}"
+      - name: Summary
+        if: always()
+        working-directory: tests/inventory
+        run: |
+          [ -f results.json ] || exit 0
+          {
+            echo "### Paper ${{ matrix.server }}, client ${{ matrix.client }}"
+            echo "| Scenario | Result | Details |"
+            echo "|:--|:--|:--|"
+            jq -r '.results[] | "| \(.name) | \(if .skipped then "skipped" elif .ok then "pass" else "FAIL" end) | \(.detail) |"' results.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  fabric:
+    name: Fabric ${{ matrix.server }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { server: '1.14.4', java: '8' }
+          - { server: '1.16.5', java: '8' }
+          - { server: '1.20.4', java: '17' }
+          - { server: '1.21.11', java: '21' }
+          - { server: '26.1', java: '25' }
+          - { server: 'newest', java: '25' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            ${{ matrix.java }}
+            21
+            25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the mod
+        id: build
+        run: |
+          modrinth='https://api.modrinth.com/v2/project/fabric-api/version'
+          minecraft='${{ matrix.server }}'
+          if [ "$minecraft" = newest ]; then
+            # The newest Minecraft release that Fabric API has a build for.
+            minecraft="$(curl -fsSL "$modrinth?loaders=%5B%22fabric%22%5D" | jq -r '[.[0].game_versions[] | select(test("^[0-9]+(\\.[0-9]+)+$"))] | sort_by(split(".") | map(tonumber)) | last')"
+          fi
+          api="$(curl -fsSL "$modrinth?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$minecraft%22%5D" | jq -r '.[0].version_number')"
+          loader="$(curl -fsSL https://meta.fabricmc.net/v2/versions/loader | jq -r '[.[] | select(.stable)][0].version')"
+          java="$(curl -fsSL "$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$minecraft" '.versions[] | select(.id == $v) | .url')" | jq -r '.javaVersion.majorVersion')"
+          project=fabric-legacy
+          case "$minecraft" in 2[6-9].*|[3-9][0-9].*) project=fabric ;; esac
+          echo "Minecraft $minecraft: $project, Java $java, Fabric API $api, loader $loader"
+          chmod +x ./gradlew
+          ./gradlew ":$project:build" --configure-on-demand --no-daemon \
+            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64 \
+            -PjavaVersion="$java" -PminecraftVersion="$minecraft" -PfabricLoaderVersion="$loader" -PfabricApiVersion="$api"
+          jar="$(find "$project/build/libs" -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "loader=$loader" >> "$GITHUB_OUTPUT"
+          echo "jar=$PWD/$jar" >> "$GITHUB_OUTPUT"
+      - name: Run the scenarios
+        working-directory: tests/inventory
+        run: |
+          java_home_var="JAVA_HOME_${{ matrix.java }}_X64"
+          export JAVA_HOME="${!java_home_var}"; export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          npm install --no-audit --no-fund --silent
+          ./run-fabric.sh '${{ steps.build.outputs.minecraft }}' '${{ steps.build.outputs.minecraft }}' \
+            '${{ steps.build.outputs.jar }}' '${{ steps.build.outputs.api }}' '${{ steps.build.outputs.loader }}'
+      - name: Summary
+        if: always()
+        working-directory: tests/inventory
+        run: |
+          [ -f results.json ] || exit 0
+          {
+            echo "### Fabric ${{ steps.build.outputs.minecraft }}"
+            echo "| Scenario | Result | Details |"
+            echo "|:--|:--|:--|"
+            jq -r '.results[] | "| \(.name) | \(if .skipped then "skipped" elif .ok then "pass" else "FAIL" end) | \(.detail) |"' results.json
+          } >> "$GITHUB_STEP_SUMMARY"

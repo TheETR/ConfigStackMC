@@ -1,0 +1,89 @@
+name: Check
+
+# Runs on pull requests and on pushes to branches other than main, in a single job: a preview of what the daily release check would do
+# today, then the shared code tests, the Paper jar, and the Fabric jar for the Minecraft versions
+# where the Fabric code or its Java version changes (listed under [ci] in versionloom.toml), plus
+# the newest version. Every other version is built at release time. Nothing is published.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'common/**'
+      - 'paper/**'
+      - 'fabric/**'
+      - 'fabric-legacy/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle/**'
+      - 'versionloom.toml'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'common/**'
+      - 'paper/**'
+      - 'fabric/**'
+      - 'fabric-legacy/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle/**'
+      - 'versionloom.toml'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Tests and edge builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Gradle itself runs on Java 25 (the Fabric build plugin needs it); 21 or 25 compiles. The server
+      # tests start each Minecraft version on the Java it was made for, so 8, 16 and 17 are set up too.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            16
+            17
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/fabric-loom
+
+      # Runs the first job of the Release workflow against live Mojang, Paper and Fabric data and this
+      # repository's releases, without building or publishing anything. The summary shows what a
+      # release run would do right now, and how long the daily check takes.
+      - name: Release plan preview (what the daily check would decide today)
+        uses: TheETR/VersionLoom@main
+        with:
+          command: check
+          plan: plan-preview.json
+          dry-run: 'true'
+
+      - name: Plan the edge builds
+        run: |
+          VL="$HOME/.cache/versionloom-bin/versionloom"
+          "$VL" check --ci --out ci-plan.json
+
+      - name: Common tests, Paper jar and Fabric at every point where the code changes
+        run: |
+          VL="$HOME/.cache/versionloom-bin/versionloom"
+          "$VL" build --all --strict --plan ci-plan.json --out ci-out

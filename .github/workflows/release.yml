@@ -1,455 +1,168 @@
 name: Release
 
+# Made by VersionLoom (TheETR/VersionLoom). One release per plugin version and Minecraft version.
+# The settings are in versionloom.toml.
+#
+# 1. check:   asks Mojang, Paper, Fabric and this repository's releases what is missing. No Java, no
+#             Gradle. On a normal day nothing is, the run ends here and GitHub bills one minute.
+# 2. build:   only when something is missing. Each job builds several Minecraft versions one after
+#             another (release.batch_size in versionloom.toml), so a first run that fills in every
+#             version needs a handful of jobs, not one per version. With [smoke], each new jar is
+#             then started on a real server for every Minecraft version it is new for.
+# 3. publish: creates or updates the releases, oldest Minecraft version first. Anything a broken
+#             job did not finish is picked up by the next run.
+
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/release.yml'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'common/**'
-      - 'paper/**'
-      - 'fabric/**'
-      - 'fabric-legacy/**'
-      - 'scripts/**'
   schedule:
-    - cron: '23 3 * * *'
+    - cron: '17 4 * * *'
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'versionloom.toml'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
-      minimum_minecraft_version:
-        description: 'Oldest Minecraft release to package'
-        required: true
-        default: '1.20.5'
-      tag_name:
-        description: 'Release tag, or auto for v<plugin-version>-mc<latest-version>'
-        required: true
-        default: 'auto'
-      prerelease:
-        description: 'Force the release to be marked as a prerelease'
-        required: true
-        default: false
+      rebuild:
+        description: 'Build existing releases again from the current code: Minecraft versions, comma-separated, or "all"'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Build, but change no release (the summary lists what would change)'
         type: boolean
+        default: false
+      legacy:
+        description: 'Label releases made before VersionLoom with [Legacy]'
+        type: choice
+        options: [skip, dry-run, apply]
+        default: skip
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: versionloom-release
+  # A newer push replaces a run in progress; the daily run and manual runs wait their turn instead.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
-  discover:
-    name: Discover Paper and Fabric targets
+  check:
+    name: Check what is missing
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
-      paper_targets: ${{ steps.matrix.outputs.paper_targets }}
-      fabric_matrix: ${{ steps.matrix.outputs.fabric_matrix }}
-      paper_target_count: ${{ steps.matrix.outputs.paper_target_count }}
-      fabric_target_count: ${{ steps.matrix.outputs.fabric_target_count }}
-      latest_minecraft_version: ${{ steps.matrix.outputs.latest_minecraft_version }}
-      latest_paper_build: ${{ steps.matrix.outputs.latest_paper_build }}
-      latest_paper_channel: ${{ steps.matrix.outputs.latest_paper_channel }}
-      fabric_loader_version: ${{ steps.matrix.outputs.fabric_loader_version }}
-      fabric_loader_stable: ${{ steps.matrix.outputs.fabric_loader_stable }}
-      auto_prerelease: ${{ steps.matrix.outputs.auto_prerelease }}
-      release_tag: ${{ steps.release_tag.outputs.release_tag }}
-      project_version: ${{ steps.release_tag.outputs.project_version }}
-
+      has_work: ${{ steps.check.outputs.has_work }}
+      build_count: ${{ steps.check.outputs.build_count }}
+      matrix: ${{ steps.check.outputs.matrix }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Resolve release matrix
-        id: matrix
-        shell: bash
-        env:
-          MINIMUM_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.minimum_minecraft_version || '1.20.5' }}
-        run: bash ./scripts/resolve-release-matrix.sh "$MINIMUM_VERSION"
-
-      - name: Decide release tag
-        id: release_tag
-        shell: bash
-        env:
-          INPUT_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || 'auto' }}
-          LATEST_MINECRAFT_VERSION: ${{ steps.matrix.outputs.latest_minecraft_version }}
-        run: |
-          set -euo pipefail
-          PROJECT_VERSION=$(grep -o "version = '[^']*'" build.gradle | head -n 1 | cut -d"'" -f2)
-
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
-            TAG="${GITHUB_REF_NAME}"
-          elif [[ -n "${INPUT_TAG}" && "${INPUT_TAG}" != "auto" ]]; then
-            TAG="${INPUT_TAG}"
-          else
-            TAG="v${PROJECT_VERSION}-mc${LATEST_MINECRAFT_VERSION}"
-          fi
-
-          echo "project_version=${PROJECT_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Release tag: ${TAG}"
-
-  common-tests:
-    name: Test shared configuration parser
-    needs: discover
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - id: check
+        uses: TheETR/VersionLoom@main
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
+          command: check
+          config: versionloom.toml
+          rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild || '' }}
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
 
-      - name: Make Gradle script executable
-        run: chmod +x ./gradlew
-
-      - name: Run common tests
-        run: ./gradlew :common:test --configure-on-demand --no-daemon --stacktrace -PjavaVersion=21
-
-  paper-builds:
-    name: Build universal Paper jar and version aliases
-    needs: [discover, common-tests]
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-
-      - name: Make Gradle script executable
-        run: chmod +x ./gradlew
-
-      - name: Build Paper compatibility jar
-        run: |
-          ./gradlew :paper:jar --configure-on-demand --no-daemon --stacktrace \
-            -PjavaVersion=21 \
-            -PminecraftVersion=1.20.5 \
-            -PpaperApiVersion=1.20.6-R0.1-SNAPSHOT \
-            -PpaperApiVersionShort=1.20.5
-
-      - name: Package Paper aliases
-        shell: bash
-        env:
-          PAPER_TARGETS: ${{ needs.discover.outputs.paper_targets }}
-          PROJECT_VERSION: ${{ needs.discover.outputs.project_version }}
-        run: |
-          set -euo pipefail
-          mkdir -p out/status
-
-          PAPER_JAR=$(find paper/build/libs -maxdepth 1 -type f -name '*-paper.jar' | sort | head -n 1)
-          if [[ -z "${PAPER_JAR}" ]]; then
-            echo 'Paper jar was not produced.' >&2
-            exit 1
-          fi
-
-          cp "$PAPER_JAR" "out/ConfigStackMC-${PROJECT_VERSION}-paper-universal-mc1.20.5-plus.jar"
-
-          jq -r '.[].minecraft_version' <<<"$PAPER_TARGETS" | while IFS= read -r minecraft_version; do
-            cp "$PAPER_JAR" "out/ConfigStackMC-${PROJECT_VERSION}-paper-mc${minecraft_version}.jar"
-          done
-
-          jq -n \
-            --arg status success \
-            --arg minimum_minecraft_version 1.20.5 \
-            --argjson targets "$PAPER_TARGETS" \
-            '{status: $status, minimum_minecraft_version: $minimum_minecraft_version, targets: $targets}' \
-            > out/status/paper.json
-
-      - name: Upload Paper builds
+      - if: steps.check.outputs.has_work == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: paper-builds
-          path: out
-          if-no-files-found: error
+          name: versionloom-plan
+          path: versionloom-plan.json
+          retention-days: 7
 
-  fabric-builds:
-    name: Fabric ${{ matrix.minecraft_version }} (${{ matrix.loom_generation }})
-    needs: [discover, common-tests]
+  build:
+    name: Build ${{ matrix.name }}
+    needs: check
+    if: needs.check.outputs.build_count != '0' && needs.check.outputs.build_count != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.discover.outputs.fabric_matrix) }}
-
+      matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Java ${{ matrix.java_version }}
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java_version }}
-          cache: gradle
+          java-version: ${{ matrix.java_versions }}
 
-      - name: Make Gradle script executable
-        run: chmod +x ./gradlew
-
-      - name: Build Fabric target
-        shell: bash
-        env:
-          MINECRAFT_VERSION: ${{ matrix.minecraft_version }}
-          PAPER_BUILD: ${{ matrix.paper_build }}
-          PAPER_CHANNEL: ${{ matrix.paper_channel }}
-          FABRIC_API_VERSION: ${{ matrix.fabric_api_version }}
-          FABRIC_LOADER_VERSION: ${{ matrix.fabric_loader_version }}
-          FABRIC_PROJECT: ${{ matrix.fabric_project }}
-          JAVA_VERSION: ${{ matrix.java_version }}
-          LOOM_GENERATION: ${{ matrix.loom_generation }}
-          PROJECT_VERSION: ${{ needs.discover.outputs.project_version }}
-        run: |
-          set -uo pipefail
-          mkdir -p out/status
-
-          set +e
-          ./gradlew ":${FABRIC_PROJECT}:build" --configure-on-demand --no-daemon --stacktrace \
-            -PjavaVersion="${JAVA_VERSION}" \
-            -PminecraftVersion="${MINECRAFT_VERSION}" \
-            -PfabricLoaderVersion="${FABRIC_LOADER_VERSION}" \
-            -PfabricApiVersion="${FABRIC_API_VERSION}"
-          gradle_exit=$?
-          set -e
-
-          status=failure
-          reason="Gradle exited with code ${gradle_exit}"
-
-          if [[ $gradle_exit -eq 0 ]]; then
-            jar_path=$(find "${FABRIC_PROJECT}/build/libs" -maxdepth 1 -type f -name '*.jar' \
-              ! -name '*sources*' ! -name '*dev*' | sort | head -n 1)
-
-            if [[ -n "${jar_path}" ]]; then
-              cp "$jar_path" "out/ConfigStackMC-${PROJECT_VERSION}-fabric-mc${MINECRAFT_VERSION}.jar"
-              status=success
-              reason='Build completed'
-            else
-              reason='Gradle succeeded but no distributable jar was found'
-            fi
-          fi
-
-          jq -n \
-            --arg status "$status" \
-            --arg reason "$reason" \
-            --arg minecraft_version "$MINECRAFT_VERSION" \
-            --arg paper_build "$PAPER_BUILD" \
-            --arg paper_channel "$PAPER_CHANNEL" \
-            --arg fabric_api_version "$FABRIC_API_VERSION" \
-            --arg fabric_loader_version "$FABRIC_LOADER_VERSION" \
-            --arg fabric_project "$FABRIC_PROJECT" \
-            --arg java_version "$JAVA_VERSION" \
-            --arg loom_generation "$LOOM_GENERATION" \
-            '{
-              status: $status,
-              reason: $reason,
-              minecraft_version: $minecraft_version,
-              paper_build: $paper_build,
-              paper_channel: $paper_channel,
-              fabric_api_version: $fabric_api_version,
-              fabric_loader_version: $fabric_loader_version,
-              fabric_project: $fabric_project,
-              java_version: $java_version,
-              loom_generation: $loom_generation
-            }' > "out/status/fabric-mc${MINECRAFT_VERSION}.json"
-
-          if [[ "$status" == success ]]; then
-            echo "### Fabric ${MINECRAFT_VERSION}: built successfully" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "### Fabric ${MINECRAFT_VERSION}: build unavailable" >> "$GITHUB_STEP_SUMMARY"
-            echo "${reason}" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          # One unavailable historical target must not cancel the remaining matrix.
-          exit 0
-
-      - name: Upload Fabric target result
-        uses: actions/upload-artifact@v4
+      # Caches Gradle's plugins and libraries between runs. Minecraft itself (Loom's cache) is left
+      # out: every version is built once, so caching it would only cost upload time and cache space.
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: fabric-mc${{ matrix.minecraft_version }}
-          path: out
-          if-no-files-found: error
+          cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+          gradle-home-cache-excludes: |
+            caches/fabric-loom
 
-  assemble-release:
-    name: Assemble and validate multi-version release
-    needs: [discover, common-tests, paper-builds, fabric-builds]
-    if: ${{ always() && needs.common-tests.result == 'success' && needs.paper-builds.result == 'success' }}
+      # With [smoke] in versionloom.toml: keeps the downloaded test servers, so running the same job
+      # again does not download them again.
+      - if: matrix.smoke[0] != null
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/versionloom/servers
+          key: versionloom-servers-${{ matrix.target }}-${{ join(matrix.smoke.*.minecraft, '-') }}
+          restore-keys: versionloom-servers-${{ matrix.target }}-
+
+      - uses: TheETR/VersionLoom@main
+        with:
+          command: build
+          config: versionloom.toml
+          batch: ${{ toJSON(matrix) }}
+          out: versionloom-out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versionloom-build-${{ matrix.id }}
+          path: versionloom-out
+          retention-days: 7
+
+  publish:
+    name: Publish releases
+    needs: [check, build]
+    # Runs even if a build job broke: what did build is published, the next run retries the rest.
+    if: >-
+      always() &&
+      needs.check.result == 'success' &&
+      needs.check.outputs.has_work == 'true' &&
+      needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download Paper builds
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: paper-builds
-          path: release
+          pattern: versionloom-*
+          path: versionloom-artifacts
 
-      - name: Download Fabric target results
-        uses: actions/download-artifact@v4
+      - uses: TheETR/VersionLoom@main
         with:
-          pattern: fabric-mc*
-          path: release
-          merge-multiple: true
+          command: publish
+          config: versionloom.toml
+          plan: versionloom-artifacts/versionloom-plan/versionloom-plan.json
+          results: versionloom-artifacts
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
 
-      - name: Validate artifacts and write release report
-        id: asset_order
-        shell: bash
-        env:
-          RELEASE_TAG: ${{ needs.discover.outputs.release_tag }}
-          PROJECT_VERSION: ${{ needs.discover.outputs.project_version }}
-          PAPER_TARGETS: ${{ needs.discover.outputs.paper_targets }}
-          LATEST_MINECRAFT_VERSION: ${{ needs.discover.outputs.latest_minecraft_version }}
-          LATEST_PAPER_BUILD: ${{ needs.discover.outputs.latest_paper_build }}
-          LATEST_PAPER_CHANNEL: ${{ needs.discover.outputs.latest_paper_channel }}
-          FABRIC_LOADER_VERSION: ${{ needs.discover.outputs.fabric_loader_version }}
-          FABRIC_LOADER_STABLE: ${{ needs.discover.outputs.fabric_loader_stable }}
-          PAPER_TARGET_COUNT: ${{ needs.discover.outputs.paper_target_count }}
-          FABRIC_TARGET_COUNT: ${{ needs.discover.outputs.fabric_target_count }}
-        run: |
-          set -euo pipefail
+  legacy:
+    name: Legacy label
+    needs: [publish]
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.legacy != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
 
-          mapfile -t status_files < <(find release/status -maxdepth 1 -type f -name 'fabric-*.json' | sort -V)
-          if [[ ${#status_files[@]} -eq 0 ]]; then
-            echo 'No Fabric status files were downloaded.' >&2
-            exit 1
-          fi
-
-          success_count=0
-          failure_count=0
-          for status_file in "${status_files[@]}"; do
-            if [[ "$(jq -r '.status' "$status_file")" == success ]]; then
-              ((success_count += 1))
-            else
-              ((failure_count += 1))
-            fi
-          done
-
-          cat > release/BUILD_REPORT.md <<EOF_REPORT
-          # ConfigStackMC ${RELEASE_TAG}
-
-          This release packages normal Minecraft releases discovered from Paper starting at 1.20.5. Minecraft snapshots, pre-releases and release candidates are excluded. Paper channels are not restricted to STABLE, so beta or experimental Paper builds are included as soon as they are available for a released Minecraft version.
-
-          ## Latest discovered target
-
-          - Minecraft: ${LATEST_MINECRAFT_VERSION}
-          - Paper build: ${LATEST_PAPER_BUILD}
-          - Paper channel: ${LATEST_PAPER_CHANNEL}
-          - Fabric Loader used for compilation: ${FABRIC_LOADER_VERSION} (stable=${FABRIC_LOADER_STABLE})
-
-          ## Results
-
-          - Paper version aliases: ${PAPER_TARGET_COUNT}
-          - Fabric targets attempted: ${FABRIC_TARGET_COUNT}
-          - Fabric jars built: ${success_count}
-          - Fabric targets unavailable: ${failure_count}
-
-          Paper files are aliases of one Java 21 jar compiled against the Paper 1.20.6 API while declaring Paper 1.20.5 as the minimum runtime. Fabric files are compiled separately for their exact Minecraft version.
-
-          ### Fabric builds, oldest to newest
-          EOF_REPORT
-
-          for status_file in "${status_files[@]}"; do
-            jq -r '
-              "- Minecraft " + .minecraft_version
-              + ": **" + .status + "**"
-              + " | " + .loom_generation
-              + " | Java " + .java_version
-              + " | Fabric API " + .fabric_api_version
-              + (if .status == "success" then "" else " | " + .reason end)
-            ' "$status_file" >> release/BUILD_REPORT.md
-          done
-
-          universal="release/ConfigStackMC-${PROJECT_VERSION}-paper-universal-mc1.20.5-plus.jar"
-          [[ -f "$universal" ]] || { echo "Missing universal Paper jar: $universal" >&2; exit 1; }
-
-          ordered_jars=("$universal")
-          while IFS= read -r minecraft_version; do
-            paper_jar="release/ConfigStackMC-${PROJECT_VERSION}-paper-mc${minecraft_version}.jar"
-            [[ -f "$paper_jar" ]] || { echo "Missing Paper alias: $paper_jar" >&2; exit 1; }
-            ordered_jars+=("$paper_jar")
-
-            fabric_jar="release/ConfigStackMC-${PROJECT_VERSION}-fabric-mc${minecraft_version}.jar"
-            if [[ -f "$fabric_jar" ]]; then
-              ordered_jars+=("$fabric_jar")
-            fi
-          done < <(jq -r '.[].minecraft_version' <<<"$PAPER_TARGETS" | sort -V)
-
-          : > release/SHA256SUMS.txt
-          for jar in "${ordered_jars[@]}"; do
-            sha256sum "$jar" | sed 's#  release/#  #' >> release/SHA256SUMS.txt
-          done
-
-          {
-            echo 'release/BUILD_REPORT.md'
-            echo 'release/SHA256SUMS.txt'
-            printf '%s\n' "${ordered_jars[@]}"
-          } > release/ASSET_ORDER.txt
-
-          actual_jar_count=$(find release -maxdepth 1 -type f -name '*.jar' | wc -l | tr -d ' ')
-          if [[ "$actual_jar_count" -ne "${#ordered_jars[@]}" ]]; then
-            echo "Asset order contains ${#ordered_jars[@]} jars, but ${actual_jar_count} jars exist." >&2
-            find release -maxdepth 1 -type f -name '*.jar' -print | sort -V >&2
-            exit 1
-          fi
-
-          {
-            echo 'files<<EOF_FILES'
-            cat release/ASSET_ORDER.txt
-            echo 'EOF_FILES'
-          } >> "$GITHUB_OUTPUT"
-
-          echo '### Release asset order' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Oldest versions are uploaded first; the newest Minecraft version is last.' >> "$GITHUB_STEP_SUMMARY"
-          sed 's#^release/#- #' release/ASSET_ORDER.txt >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload validated release bundle
-        uses: actions/upload-artifact@v4
+      - uses: TheETR/VersionLoom@main
         with:
-          name: ConfigStackMC-${{ needs.discover.outputs.release_tag }}
-          path: |
-            release/*.jar
-            release/SHA256SUMS.txt
-            release/BUILD_REPORT.md
-            release/ASSET_ORDER.txt
-          if-no-files-found: error
-
-      - name: Check whether release already exists
-        id: release_guard
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.discover.outputs.release_tag }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-
-          if [[ "$EVENT_NAME" == pull_request ]]; then
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
-            echo 'PR validation completed; publishing is intentionally skipped.'
-          elif gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
-            echo "Release ${RELEASE_TAG} already exists; leaving the immutable release untouched."
-          else
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Create GitHub Release
-        if: steps.release_guard.outputs.publish == 'true'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.discover.outputs.release_tag }}
-          target_commitish: ${{ github.sha }}
-          name: ConfigStackMC ${{ needs.discover.outputs.release_tag }}
-          prerelease: ${{ (github.event_name == 'workflow_dispatch' && inputs.prerelease) || needs.discover.outputs.auto_prerelease == 'true' }}
-          generate_release_notes: false
-          body_path: release/BUILD_REPORT.md
-          overwrite_files: true
-          preserve_order: true
-          fail_on_unmatched_files: true
-          files: ${{ steps.asset_order.outputs.files }}
+          command: legacy
+          config: versionloom.toml
+          apply: ${{ inputs.legacy == 'apply' }}

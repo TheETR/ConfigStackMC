@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "io.github.configstackmc.fabric.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": ["ItemStackMixin"],
+  "compatibilityLevel": "JAVA_${javaVersion}",
+  "mixins": ["ItemStackMixin", "CommandsMixin", "ContainerClickMixin", "AnvilMenuMixin"],
   "injectors": { "defaultRequire": 1 }
 }

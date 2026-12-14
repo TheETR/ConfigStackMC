@@ -1,11 +1,15 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.16'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
+// Minecraft 26.1 and newer: the game ships unobfuscated, so no mappings are needed.
 def minecraftVersion = providers.gradleProperty('minecraftVersion').orElse('26.1.2').get()
 def fabricLoaderVersion = providers.gradleProperty('fabricLoaderVersion').orElse('0.18.6').get()
 def fabricApiVersion = providers.gradleProperty('fabricApiVersion').orElse('0.152.1+26.1.2').get()
 def javaVersion = providers.gradleProperty('javaVersion').orElse('25').get()
+
+ext.preprocessMinecraftVersion = minecraftVersion
+apply from: rootProject.file('gradle/preprocess.gradle')
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
@@ -20,6 +24,7 @@ tasks.jar {
     manifest {
         attributes(
             'Implementation-Title': 'ConfigStackMC Fabric',
+            'Implementation-Vendor': 'TheETR',
             'Implementation-Version': project.version,
             'Minecraft-Version': minecraftVersion,
             'Fabric-Loader-Version': fabricLoaderVersion,
@@ -32,15 +37,13 @@ processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraftVersion', minecraftVersion
     inputs.property 'fabricLoaderVersion', fabricLoaderVersion
-    inputs.property 'fabricApiVersion', fabricApiVersion
     inputs.property 'javaVersion', javaVersion
 
-    filesMatching('fabric.mod.json') {
+    filesMatching(['fabric.mod.json', 'configstackmc.mixins.json']) {
         expand(
             version: project.version,
             minecraftVersion: minecraftVersion,
             fabricLoaderVersion: fabricLoaderVersion,
-            fabricApiVersion: fabricApiVersion,
             javaVersion: javaVersion
         )
     }

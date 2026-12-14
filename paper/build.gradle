@@ -1,6 +1,7 @@
-def minecraftVersion = providers.gradleProperty('minecraftVersion').orElse('1.20.5').get()
+def minecraftVersion = providers.gradleProperty('paperMinimumVersion').orElse('1.13').get()
 def paperApiVersion = providers.gradleProperty('paperApiVersion').orElse('1.20.6-R0.1-SNAPSHOT').get()
-def paperApiVersionShort = providers.gradleProperty('paperApiVersionShort').orElse('1.20.5').get()
+// api-version stays at 1.13 so servers from 1.13 up accept the plugin; newer API is only used when present.
+def paperApiVersionShort = '1.13'
 
 dependencies {
     implementation project(':common')
@@ -29,6 +30,7 @@ tasks.jar {
     manifest {
         attributes(
             'Implementation-Title': 'ConfigStackMC Paper',
+            'Implementation-Vendor': 'TheETR',
             'Implementation-Version': project.version,
             'Minecraft-Min-Version': minecraftVersion,
             'Paper-API-Version': paperApiVersion

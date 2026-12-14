@@ -16,17 +16,22 @@
   <img src="https://img.shields.io/badge/Paper-server%20plugin-2E7DDE?style=for-the-badge" alt="Paper server plugin">
   <img src="https://img.shields.io/badge/Fabric-singleplayer%20%2B%20server%20mod-DB8A00?style=for-the-badge" alt="Fabric singleplayer and server mod">
   <img src="https://img.shields.io/badge/Java-25-B07219?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 25">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge" alt="MIT License">
+  </a>
 </p>
 
 <p align="center">
-  <strong>Change Minecraft item stack sizes with a simple config file.</strong>
+  <strong>Change the max stack size of any Minecraft item with one simple config file.</strong>
+  <br>
+  by <a href="https://github.com/TheETR">TheETR</a>
 </p>
 
 ---
 
-ConfigStackMC lets you change stack sizes for vanilla items and Fabric mod items from one simple config file.
+ConfigStackMC is a Paper and Spigot plugin and a Fabric mod that changes how many items fit in one stack. Let ender pearls, snowballs, eggs, potions or totems stack to 64, raise blocks and ingots to 99 (on Minecraft 1.20.5 and newer), or lower anything you like. You can set sizes item by item, by category or by item tag, and modded items work the same way.
 
-It works on Paper servers, Fabric singleplayer worlds, and Fabric multiplayer servers. Items you leave out of the config keep their normal stack size.
+It runs on Paper, Spigot and Purpur servers from Minecraft 1.13 up, and as a Fabric mod in singleplayer and on Fabric servers from 1.14.4 up. Items you leave out of the config keep their normal stack size.
 
 By default, the included config uses vanilla values, so installing ConfigStackMC does **not** change gameplay until you edit it.
 
@@ -51,16 +56,20 @@ By default, the included config uses vanilla values, so installing ConfigStackMC
 
 ## 📦 Download
 
-Download the latest build from the **Releases** page:
+Every Minecraft version has its own release on the **Releases** page:
 
-**https://github.com/TheETR/ConfigStackMC/releases/latest**
+**https://github.com/TheETR/ConfigStackMC/releases**
 
-Each release contains separate files:
+Find the release whose title has your Minecraft version, for example `ConfigStackMC v1.1.0, MC 1.21.4 (latest)`. Minecraft versions that work with exactly the same files share one release, so `ConfigStackMC v1.1.0, MC 1.21–1.21.1 (latest)` is the one for both 1.21 and 1.21.1. Every release also lists its Minecraft versions in the notes, like `1.21` `1.21.1`, so the search box on the Releases page finds them.
+
+`(latest)` marks the newest ConfigStackMC version. Releases of older ConfigStackMC versions stay up for anyone who needs them. Releases marked `[Legacy]` are from before every Minecraft version had its own release.
+
+Each release contains:
 
 | File | Use it for | Where it goes |
 | --- | --- | --- |
-| `ConfigStackMC-...-paper.jar` | Paper servers | `plugins/` |
-| `ConfigStackMC-...-fabric.jar` | Fabric singleplayer or Fabric multiplayer servers | `mods/` |
+| `ConfigStackMC-...-paper-mc....jar` | Paper servers | `plugins/` |
+| `ConfigStackMC-...-fabric-mc....jar` | Fabric singleplayer or Fabric multiplayer servers | `mods/` |
 | `SHA256SUMS.txt` | Optional checksum verification | Nowhere; only for checking downloads |
 
 > You only need the jar that matches your setup. The source code archives are there for developers who want to build the project themselves.
@@ -91,23 +100,22 @@ ConfigStackMC is designed to work on the logical server side. If your server set
 
 ## ✅ Compatibility
 
-Each release targets a specific Minecraft version. Check the release title before downloading and use the jar that matches your game or server version.
+| Platform | Minecraft versions | Notes |
+| --- | --- | --- |
+| Paper, Spigot, Purpur | 1.13 and newer | One plugin jar for all of them. |
+| Fabric | 1.14.4 and newer | Each release's jar loads on the Minecraft versions named in it. Needs Fabric API. |
 
-Example release title:
+Before Minecraft 1.20.5, the game itself allows at most 64 items in a slot, so larger sizes in the config are lowered to 64 there. On those versions players' game clients are also not told about changed stack sizes: stacks work, but while moving items a client can briefly show the vanilla amount until the server corrects it. From 1.20.5 on, everything up to 99 works and clients show it right away.
 
-```text
-ConfigStackMC v1.0.0-mc26.1.2
-```
+Pick the release made for your Minecraft version.
 
-Paper and Fabric builds are provided separately for the same target version.
-
-A successful build means the project compiled for that target. For an important server or world, test the new jar once before replacing your current setup.
+A successful build means the project compiled for that version. For an important server or world, test the new jar once before replacing your current setup.
 
 ---
 
 ## 🛠️ Paper installation
 
-1. Download the `ConfigStackMC-...-paper.jar` file from Releases.
+1. Download the `ConfigStackMC-...-paper-mc....jar` file from Releases.
 2. Put it into your Paper server's `plugins/` folder.
 3. Start or restart the server.
 4. Open the generated config:
@@ -127,7 +135,7 @@ plugins/ConfigStackMC/config.yml
 
 ## 🧵 Fabric installation
 
-Install Fabric Loader and Fabric API for the Minecraft version shown in the release notes, then download the `ConfigStackMC-...-fabric.jar` file.
+Install Fabric Loader and Fabric API for the Minecraft version shown in the release notes, then download the `ConfigStackMC-...-fabric-mc....jar` file.
 
 ### Singleplayer
 
@@ -179,48 +187,69 @@ Fabric config path:
 config/configstackmc.yml
 ```
 
-Default config uses normal vanilla values. It is safe to install without changing anything.
+A fresh config changes nothing. Every example line starts with `#`; remove the `#` in front of the lines you want.
+
+The config has three ways to pick items:
+
+| Section | What it changes | Example |
+| --- | --- | --- |
+| `categories:` | A whole group of items, like every potion or every shulker box colour | `potions: 16` |
+| `tags:` | Every item in a Minecraft, mod or datapack item tag, written without `#` | `minecraft:wool: 99` |
+| `items:` | One single item | `ender_pearl: 64` |
 
 ```yaml
 max-allowed-stack-size: 99
 warn-dangerous-items: true
 
-items:
-  dried_ghast: 64
-  bell: 64
-  ender_pearl: 16
-  snowball: 16
-  egg: 16
-  totem_of_undying: 1
-  saddle: 1
-  minecart: 1
-  water_bucket: 1
-  lava_bucket: 1
-  milk_bucket: 1
-```
+categories:
+  potions: 16          # potion, splash potion and lingering potion
+  shulker_boxes: 16    # the plain one and all 16 colours
+  building_blocks: 99
+  wool: 32             # smaller group, so wool gets 32 even though it is also a building block
 
-Example edited config:
-
-```yaml
-max-allowed-stack-size: 99
-warn-dangerous-items: true
+tags:
+  minecraft:logs: 99
+  c:ingots: 99         # many Fabric mods put their ingots in this tag
 
 items:
   ender_pearl: 64
-  snowball: 64
-  egg: 64
-  totem_of_undying: 16
-  water_bucket: 16
-  lava_bucket: 16
-  milk_bucket: 16
+  splash_potion: 4     # single items always win over categories and tags
 ```
 
-Item id rules:
+When more than one line fits the same item:
+
+1. A line under `items:` always wins.
+2. Otherwise the smaller group wins, whether it is a category or a tag. `all_items: 64` together with `potions: 16` gives potions 16 and everything else 64.
+3. If two groups are exactly the same size, the line further down the file wins.
+
+### Categories
+
+Type `/stackconfig categories` in game to see every category with the number of items it has in your Minecraft version, and `/stackconfig categories potions` to see exactly which items one contains. Categories follow the item names in the running game, so new colours and wood types join their category automatically.
+
+| Category | Items |
+| --- | --- |
+| `all_items` | Every item, mod items included |
+| `all_blocks` | Every item that places a block, mod blocks included |
+| `potions` | Potion, splash potion, lingering potion |
+| `soups` | Mushroom stew, rabbit stew, beetroot soup, suspicious stew |
+| `throwables` | Ender pearls, snowballs, eggs |
+| `arrows` | Arrows, spectral arrows, tipped arrows |
+| `buckets` | The empty bucket and every filled bucket |
+| `shulker_boxes`, `bundles`, `beds`, `banners`, `candles`, `dyes` | Every colour |
+| `signs`, `boats`, `minecarts` | Every wood type or variant |
+| `music_discs`, `spawn_eggs`, `pottery_sherds`, `smithing_templates`, `banner_patterns`, `horse_armor`, `harnesses` | Every one of them |
+| `building_blocks` | Full building blocks: planks, logs, stone and its bricks, stairs, slabs, walls, glass, concrete, terracotta, wool, copper blocks |
+| `planks`, `logs`, `stairs`, `slabs`, `walls`, `fences`, `fence_gates`, `doors`, `trapdoors`, `buttons`, `pressure_plates` | Every material |
+| `glass`, `wool`, `carpets`, `concrete`, `terracotta`, `ores` | Every colour or variant |
+
+Apart from `all_items` and `all_blocks`, categories only contain vanilla items. Use tags for mod items.
+
+### Item id rules
 
 - `ender_pearl` is treated as `minecraft:ender_pearl`.
 - `minecraft:totem_of_undying` also works.
-- Items not listed in the config stay completely vanilla.
-- Invalid item names are ignored with a warning instead of crashing the server/game.
+- Items not covered by any line stay completely vanilla.
+- Invalid lines are skipped with a warning in the log instead of crashing the server or game.
 - Stack sizes must be from `1` to the safe API limit, currently `99`.
 
 ### Modded items
@@ -236,6 +265,13 @@ items:
 
 The part before `:` is the mod id. Leaving it out makes ConfigStackMC treat the item as a normal `minecraft:` item.
 
+To change many mod items at once, use their tags. Most Fabric mods share common tags like `c:ingots`, `c:ores` or `c:gems`:
+
+```yaml
+tags:
+  c:ingots: 99
+```
+
 Paper does not have true Fabric/Forge mod items. Custom items added by Paper plugins are usually based on a vanilla material, so ConfigStackMC may only see the base item instead of that custom item by itself.
 
 ---
@@ -245,8 +281,9 @@ Paper does not have true Fabric/Forge mod items. Custom items added by Paper plu
 | Command | Permission | What it does |
 | --- | --- | --- |
 | `/stackconfig reload` | `stackconfig.reload` | Reloads the config and reapplies rules |
-| `/stackconfig info <item>` | `stackconfig.info` | Shows configured and vanilla stack size info |
-| `/stacks` | same permissions | Short alias for `/stackconfig` on Paper |
+| `/stackconfig info <item>` | `stackconfig.info` | Shows an item's stack size and which config line set it |
+| `/stackconfig categories [name]` | `stackconfig.info` | Lists every category, or the items in one |
+| `/cs`, `/stacks` | same permissions | Short forms of `/stackconfig`, on Paper and Fabric (`/cs reload`, `/cs info ender_pearl`) |
 
 Examples:
 
@@ -254,10 +291,11 @@ Examples:
 /stackconfig reload
 /stackconfig info ender_pearl
 /stackconfig info minecraft:totem_of_undying
+/stackconfig categories shulker_boxes
 ```
 
 > [!IMPORTANT]
-> After using `/stackconfig reload` or `/stacks reload`, some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
+> After using `/stackconfig reload` (or `/cs reload`), some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
 
 ---
 
@@ -311,37 +349,45 @@ Still stuck or found a bug? [Open an issue](https://github.com/TheETR/ConfigStac
 
 Most users do not need to build this project. Download a jar from Releases instead.
 
-Default local build:
+Run the tests:
 
 ```bash
-./gradlew build
+./gradlew :common:test --configure-on-demand -PjavaVersion=21
 ```
 
 Build for a specific target manually:
 
 ```bash
-./gradlew :common:test :paper:jar :fabric:jar --no-daemon --stacktrace \
-  -PminecraftVersion=26.1.2 \
-  -PpaperApiVersion=26.1.2.build.69-stable \
-  -PpaperApiVersionShort=26.1 \
-  -PfabricLoaderVersion=0.18.6 \
-  -PfabricApiVersion=0.152.1+26.1.2
+./gradlew :paper:jar --configure-on-demand -PjavaVersion=21
+
+./gradlew :fabric-legacy:build --configure-on-demand -PjavaVersion=21 \
+  -PminecraftVersion=1.21.4 -PfabricLoaderVersion=0.18.6 -PfabricApiVersion=0.119.2+1.21.4
 ```
 
-Artifacts are separate:
+`javaVersion` is the Java version of the Minecraft version: 8 for 1.14–1.16, 16 for 1.17, 17 for 1.18–1.20.4, 21 for 1.20.5–1.21.11, and 25 for 26.1 and newer (use `:fabric:build` there). Building needs JDK 21, plus JDK 25 for 26.x.
 
-- `paper/build/libs/ConfigStackMC-1.0.0-paper.jar`
-- `fabric/build/libs/ConfigStackMC-1.0.0-fabric.jar`
+The Fabric sources are shared by every Minecraft version. Where Minecraft changed something, the code has `//#if MC >= 1.19.3` … `//#else` … `//#endif` comment blocks, and `gradle/preprocess.gradle` keeps the right branch before compiling.
 
-The release workflow supports:
+### How releases are made
 
-- manual releases through **Actions > Release > Run workflow**
-- `minecraft_version: auto`
-- automatic daily checks for new compatible targets
-- release tags like `v1.0.0-mc26.1.2`
+Releases are made by [VersionLoom](https://github.com/TheETR/VersionLoom), set up in `versionloom.toml`. The **Release** workflow runs once a day, when `build.gradle`, `versionloom.toml` or the workflow change on `main`, or by hand.
+
+1. **Check what is missing.** Asks Mojang, Paper, Fabric and this repository's releases which Minecraft versions have no release for the current plugin version yet. On a normal day nothing is missing and the run stops here, after a few seconds (GitHub bills it as one minute).
+2. **Build.** Only when something is missing. The Paper jar is built once. Fabric jars are built in batches of up to 8 Minecraft versions per job, one after another, so that each job's setup is paid once per batch rather than once per version.
+3. **Publish.** Releases are created from the oldest Minecraft version to the newest. A version joins the release of the version before it only if its Fabric jar is exactly the same code (and Paper is the same); otherwise it gets its own release. Release titles look like `ConfigStackMC v1.1.0, MC 1.21–1.21.1 (latest)`.
+
+A run that stops halfway is not a problem: the next run sees what was published and only does the rest. A new hotfix whose Fabric API is not out yet waits up to two weeks, so it can join its sibling's release instead of being published without a Fabric jar. If Paper is missing for a version, the release is made with what exists, and the missing jar is added later automatically.
+
+**New plugin version.** Raising `version` in `build.gradle` builds every supported Minecraft version again under the new number, oldest first. The releases of the old number stay, and lose the `(latest)` in their title. Releases made before this workflow existed can get a `[Legacy]` label once (the **legacy** option below), with a pointer to the new releases.
+
+**By hand.** Run the workflow from the Actions tab. **rebuild** builds some existing releases again from the current code (for example `1.21.4,26.2`, or `all`). **dry_run** builds but changes no release; the run summary lists what would have changed. **legacy** labels releases from before this workflow (`dry-run` shows what would change, `apply` changes them).
+
+Each release keeps a small hidden block in its notes with the plugin version, Minecraft versions, files and loaders. The next run reads it instead of rebuilding anything, and it is everything an upload to Modrinth would need.
+
+Pull requests get a single **Check** job: a preview of what the daily check would do today, the shared code tests, the Paper jar, and the Fabric jar for every Minecraft version where the Fabric code or its Java version changes (the `[ci]` list in `versionloom.toml`) and for the newest version.
 
 ---
 
 ## 📜 License
 
-All rights reserved unless a separate license file says otherwise.
+ConfigStackMC is made by [TheETR](https://github.com/TheETR) and released under the [MIT License](LICENSE). You may use, change and share it, also in your own projects and on your own servers, as long as the license text stays with it.

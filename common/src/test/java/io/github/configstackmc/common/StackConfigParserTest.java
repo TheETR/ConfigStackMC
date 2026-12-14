@@ -1,3 +1,5 @@
+// ConfigStackMC by TheETR. MIT License, see LICENSE.
+
 package io.github.configstackmc.common;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,5 +40,34 @@ items:
     @Test void unconfiguredItemsRemainAbsent() {
         StackConfig cfg = StackConfigParser.parse("items:\n  bell: 64\n", ConfigLogger.noop());
         assertTrue(cfg.rule("minecraft:oak_planks").isEmpty());
+    }
+    @Test void settingsAfterASectionAreStillSettings() {
+        StackConfig cfg = StackConfigParser.parse("""
+items:
+  bell: 64
+max-allowed-stack-size: 32
+""", ConfigLogger.noop());
+        assertEquals(32, cfg.maxAllowedStackSize());
+        assertTrue(cfg.rules().isEmpty(), "64 is above the limit set later in the file");
+        assertEquals(1, cfg.invalidRuleCount());
+    }
+    @Test void forgivesMissingSpaceBeforeNumber() {
+        StackConfig cfg = StackConfigParser.parse("items:\n  bell:64\n  minecraft:egg:16\n", ConfigLogger.noop());
+        assertEquals(64, cfg.rule("minecraft:bell").orElseThrow().maxStackSize());
+        assertEquals(16, cfg.rule("minecraft:egg").orElseThrow().maxStackSize());
+    }
+    @Test void readsAllThreeSections() {
+        StackConfig cfg = StackConfigParser.parse("""
+categories:
+  potions: 16
+tags:
+  "#minecraft:wool": 32
+items:
+  egg: 16
+""", ConfigLogger.noop());
+        assertEquals(3, cfg.rules().size());
+        assertEquals(StackRule.Kind.CATEGORY, cfg.rules().get(0).kind());
+        assertEquals("minecraft:wool", cfg.rules().get(1).key());
+        assertEquals(StackRule.Kind.ITEM, cfg.rules().get(2).kind());
     }
 }

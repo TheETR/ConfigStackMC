@@ -4,24 +4,42 @@ plugins {
 
 allprojects {
     group = 'io.github.configstackmc'
-    version = '1.0.0'
+    version = '1.1.0'
 }
 
-// Fabric Loom 1.17 requires Gradle 9.5; gradlew reads that version from gradle-wrapper.properties.
+// Fabric Loom 1.19 needs Gradle 9.8 (Minecraft 26.4 needs Loom 1.19); gradlew reads that version from gradle-wrapper.properties.
+//
+// javaVersion is the Java version the Fabric jar is made for: 8 for Minecraft 1.14-1.16, 16 for 1.17,
+// 17 for 1.18-1.20.4, 21 for 1.20.5-1.21.11 and 25 for 26.1+. The compiler itself is JDK 21 (or 25
+// for 26.x), which can still produce class files for any of those through --release.
+// The shared code and the Paper plugin are always compiled for Java 8, so one Paper jar runs on every
+// server from Minecraft 1.13 up, and the shared code fits inside every Fabric jar.
 def targetJavaVersion = (findProperty('javaVersion') ?: '25') as int
+def compilerJavaVersion = targetJavaVersion >= 25 ? 25 : 21
 
 subprojects {
     apply plugin: 'java'
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+            languageVersion = JavaLanguageVersion.of(compilerJavaVersion)
         }
+        // Libraries like the Paper API say they need Java 21. They are only compiled against here, and
+        // the jar checks at runtime which parts of the API exist, so the Java 8 class files are fine.
+        disableAutoTargetJvm()
+    }
+
+    def releaseFor = { String taskName ->
+        if (taskName == 'compileJava' && (project.name == 'common' || project.name == 'paper')) return 8
+        if (taskName == 'compileTestJava') return compilerJavaVersion
+        return targetJavaVersion
     }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = targetJavaVersion
+        options.release = releaseFor(name)
+        // Building for Java 8 with a newer JDK prints an "obsolete" note on every run; it is expected.
+        options.compilerArgs << '-Xlint:-options'
     }
 
     tasks.withType(Test).configureEach {

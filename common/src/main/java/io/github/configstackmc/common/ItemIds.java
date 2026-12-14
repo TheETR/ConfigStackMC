@@ -1,3 +1,5 @@
+// ConfigStackMC by TheETR. MIT License, see LICENSE.
+
 package io.github.configstackmc.common;
 
 import java.util.Locale;
