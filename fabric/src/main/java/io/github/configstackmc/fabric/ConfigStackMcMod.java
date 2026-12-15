@@ -143,9 +143,9 @@ public final class ConfigStackMcMod implements ModInitializer {
         //#endif
     }
 
-    /** Adds /stackconfig to the game's command list (Fabric API on 1.19+, CommandsMixin before). */
+    /** Adds /configstack to the game's command list (Fabric API on 1.19+, CommandsMixin before). */
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralCommandNode<CommandSourceStack> command = dispatcher.register(Commands.literal("stackconfig")
+        LiteralCommandNode<CommandSourceStack> command = dispatcher.register(Commands.literal("configstack")
             .then(Commands.literal("reload").executes(context -> {
                 load();
                 send(context.getSource(), "ConfigStackMC reloaded: " + rules.size() + " items have a custom stack size.", true);
@@ -167,7 +167,7 @@ public final class ConfigStackMcMod implements ModInitializer {
                     return 1;
                 })))
         );
-        // Short forms: /cs and /stacks work exactly like /stackconfig.
+        // Short forms: /cs and /stacks work exactly like /configstack.
         dispatcher.register(Commands.literal("cs").redirect(command));
         dispatcher.register(Commands.literal("stacks").redirect(command));
     }

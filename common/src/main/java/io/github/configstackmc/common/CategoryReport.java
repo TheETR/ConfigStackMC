@@ -4,7 +4,7 @@ package io.github.configstackmc.common;
 
 import java.util.*;
 
-/** Text for {@code /stackconfig categories}, shared by Paper and Fabric so both read the same. */
+/** Text for {@code /configstack categories}, shared by Paper and Fabric so both read the same. */
 public final class CategoryReport {
     private CategoryReport() {}
 
@@ -17,7 +17,7 @@ public final class CategoryReport {
             for (CatalogItem item : catalog) if (category.contains(item)) count++;
             lines.add(category.name() + " (" + count + ") - " + category.description());
         }
-        lines.add("Type /stackconfig categories <name> to list the items in one.");
+        lines.add("Type /configstack categories <name> to list the items in one.");
         return lines;
     }
 
@@ -26,7 +26,7 @@ public final class CategoryReport {
         String name = rawName.toLowerCase(Locale.ROOT).replace('-', '_');
         Optional<Category> found = Categories.find(name);
         if (!found.isPresent()) {
-            return Collections.singletonList("There is no category called " + rawName + ". Type /stackconfig categories to see them all.");
+            return Collections.singletonList("There is no category called " + rawName + ". Type /configstack categories to see them all.");
         }
         Category category = found.get();
         List<String> ids = new ArrayList<>();
@@ -38,7 +38,7 @@ public final class CategoryReport {
         return Collections.singletonList(name + " (" + ids.size() + "): " + String.join(", ", ids));
     }
 
-    /** Explains where an item's stack size comes from, for {@code /stackconfig info}. */
+    /** Explains where an item's stack size comes from, for {@code /configstack info}. */
     public static String source(StackRules rules, String itemId) {
         return rules.forItem(itemId)
             .map(match -> match.maxStackSize() + " (from " + match.rule().describe() + ", line " + match.rule().line() + ")")

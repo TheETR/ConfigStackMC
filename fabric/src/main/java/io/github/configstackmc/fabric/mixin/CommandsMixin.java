@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds /stackconfig whenever the game builds its command list on Minecraft 1.14.4 to 1.18.2. Fabric
+ * Adds /configstack whenever the game builds its command list on Minecraft 1.14.4 to 1.18.2. Fabric
  * API's command callback changed shape twice in that range, so the game is hooked directly there.
  * From 1.19 on the mod uses Fabric API's callback instead, and this mixin does nothing.
  */

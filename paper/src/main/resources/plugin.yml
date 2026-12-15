@@ -6,12 +6,12 @@ description: Configurable per-item max stack sizes for Paper and Spigot servers 
 authors: [TheETR]
 website: https://github.com/TheETR/ConfigStackMC
 commands:
-  stackconfig:
+  configstack:
     description: Reload ConfigStackMC, inspect an item, or list item categories.
-    usage: /stackconfig <reload|info|categories> [item or category]
+    usage: /configstack <reload|info|categories> [item or category]
     aliases: [stacks, cs]
 permissions:
-  stackconfig.reload:
+  configstack.reload:
     default: op
-  stackconfig.info:
+  configstack.info:
     default: true

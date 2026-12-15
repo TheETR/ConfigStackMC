@@ -128,7 +128,7 @@ plugins/ConfigStackMC/config.yml
 6. Run this command in game or console:
 
 ```text
-/stackconfig reload
+/configstack reload
 ```
 
 ---
@@ -151,7 +151,7 @@ config/configstackmc.yml
 5. Run:
 
 ```text
-/stackconfig reload
+/configstack reload
 ```
 
 ### Multiplayer server
@@ -168,7 +168,7 @@ config/configstackmc.yml
 5. Run:
 
 ```text
-/stackconfig reload
+/configstack reload
 ```
 
 ---
@@ -224,7 +224,7 @@ When more than one line fits the same item:
 
 ### Categories
 
-Type `/stackconfig categories` in game to see every category with the number of items it has in your Minecraft version, and `/stackconfig categories potions` to see exactly which items one contains. Categories follow the item names in the running game, so new colours and wood types join their category automatically.
+Type `/configstack categories` in game to see every category with the number of items it has in your Minecraft version, and `/configstack categories potions` to see exactly which items one contains. Categories follow the item names in the running game, so new colours and wood types join their category automatically.
 
 | Category | Items |
 | --- | --- |
@@ -280,22 +280,22 @@ Paper does not have true Fabric/Forge mod items. Custom items added by Paper plu
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/stackconfig reload` | `stackconfig.reload` | Reloads the config and reapplies rules |
-| `/stackconfig info <item>` | `stackconfig.info` | Shows an item's stack size and which config line set it |
-| `/stackconfig categories [name]` | `stackconfig.info` | Lists every category, or the items in one |
-| `/cs`, `/stacks` | same permissions | Short forms of `/stackconfig`, on Paper and Fabric (`/cs reload`, `/cs info ender_pearl`) |
+| `/configstack reload` | `configstack.reload` | Reloads the config and reapplies rules |
+| `/configstack info <item>` | `configstack.info` | Shows an item's stack size and which config line set it |
+| `/configstack categories [name]` | `configstack.info` | Lists every category, or the items in one |
+| `/cs`, `/stacks` | same permissions | Short forms of `/configstack`, on Paper and Fabric (`/cs reload`, `/cs info ender_pearl`) |
 
 Examples:
 
 ```text
-/stackconfig reload
-/stackconfig info ender_pearl
-/stackconfig info minecraft:totem_of_undying
-/stackconfig categories shulker_boxes
+/configstack reload
+/configstack info ender_pearl
+/configstack info minecraft:totem_of_undying
+/configstack categories shulker_boxes
 ```
 
 > [!IMPORTANT]
-> After using `/stackconfig reload` (or `/cs reload`), some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
+> After using `/configstack reload` (or `/cs reload`), some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
 
 ---
 
@@ -338,7 +338,7 @@ Most problems are caused by using the wrong jar or mixing versions.
 
 - **Paper server:** use the jar with `paper` in its name and place it in `plugins/`.
 - **Fabric:** use the jar with `fabric` in its name, place it in `mods/`, and make sure Fabric Loader and Fabric API match the Minecraft version shown in the release.
-- **Config changes are not showing:** run `/stackconfig reload`, then reopen the inventory or reconnect. Existing stacks may need a server or world restart.
+- **Config changes are not showing:** run `/configstack reload`, then reopen the inventory or reconnect. Existing stacks may need a server or world restart.
 - **Still not loading:** check the first ConfigStackMC warning or error in the server/game log. It usually points directly to the problem.
 
 Still stuck or found a bug? [Open an issue](https://github.com/TheETR/ConfigStackMC/issues/new) and include your Minecraft version, platform, ConfigStackMC version, and the relevant log or error message.

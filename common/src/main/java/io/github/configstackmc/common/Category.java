@@ -12,7 +12,7 @@ public final class Category {
 
     /**
      * @param name        the key users write under {@code categories:}
-     * @param description one short sentence shown by {@code /stackconfig categories}
+     * @param description one short sentence shown by {@code /configstack categories}
      * @param matcher     decides, item by item, whether the item belongs to this category
      */
     public Category(String name, String description, Predicate<CatalogItem> matcher) {

@@ -38,6 +38,21 @@ async function connectRcon () {
   }
 }
 
+// /configstack is the main command and /cs and /stacks must answer the same way. The old name /stackconfig is gone.
+async function checkCommands (cmd) {
+  for (const name of ['configstack', 'cs', 'stacks']) {
+    const answer = await cmd(`${name} info minecraft:ender_pearl`)
+    const ok = /Configured stack size/.test(answer) && /64/.test(answer)
+    const result = { name: `/${name} info answers`, ok, detail: answer.replace(/\s+/g, ' ').slice(0, 200) }
+    results.push(result)
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${result.name}: ${result.detail}`)
+  }
+  const old = await cmd('stackconfig info minecraft:ender_pearl')
+  const gone = { name: '/stackconfig no longer exists', ok: !/Configured stack size/.test(old), detail: old.replace(/\s+/g, ' ').slice(0, 200) }
+  results.push(gone)
+  console.log(`${gone.ok ? 'PASS' : 'FAIL'} ${gone.name}: ${gone.detail}`)
+}
+
 async function main () {
   const rcon = await connectRcon()
   const cmd = text => rcon.send(text)
@@ -47,12 +62,11 @@ async function main () {
   // The client library does not speak every new version right away. Then only check that the
   // server runs with the mod and that its command answers.
   if (!require('minecraft-protocol').supportedVersions.includes(CLIENT_VERSION) && !require('minecraft-data')(CLIENT_VERSION)) {
-    const answer = await cmd('stackconfig info minecraft:ender_pearl')
-    const ok = /Configured stack size/.test(answer) && /64/.test(answer)
-    const results = [{ name: `Server runs with the mod and /stackconfig answers (no test client for ${CLIENT_VERSION} yet)`, ok, detail: answer.replace(/\s+/g, ' ').slice(0, 200) }]
-    console.log(`${ok ? 'PASS' : 'FAIL'} ${results[0].name}: ${results[0].detail}`)
+    await checkCommands(cmd)
+    const ok = results.every(r => r.ok)
     require('fs').writeFileSync('results.json', JSON.stringify({ server: SERVER_VERSION, client: CLIENT_VERSION, results }, null, 2))
     await rcon.end()
+    process.exit(ok ? 0 : 1)
     process.exit(ok ? 0 : 1)
   }
 
@@ -168,6 +182,7 @@ async function main () {
   const at = (dx, dy, dz) => base.offset(dx, dy, dz)
   await cmd(`gamemode survival ${NAME}`)
   await cmd('gamerule doTileDrops true')
+  await checkCommands(cmd)
 
   await scenario('Pick up a 64 stack and drop it on a small stack (cursor merge)', 'ender_pearl', 70, async () => {
     await give('ender_pearl', 64); await give('ender_pearl', 6); await settle()

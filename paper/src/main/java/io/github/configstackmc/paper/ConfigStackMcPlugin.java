@@ -71,7 +71,7 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
 
         saveDefaultConfigFile();
         reloadRules();
-        PluginCommand command = getCommand("stackconfig");
+        PluginCommand command = getCommand("configstack");
         if (command != null) {
             command.setExecutor(this);
             command.setTabCompleter(this);
@@ -172,17 +172,17 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
         if (args.length == 0) return false;
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload":
-                if (!sender.hasPermission("stackconfig.reload")) return noPerm(sender);
+                if (!sender.hasPermission("configstack.reload")) return noPerm(sender);
                 reloadRules();
                 sender.sendMessage(ChatColor.GREEN + "ConfigStackMC reloaded: " + rules.size() + " items have a custom stack size.");
                 return true;
             case "info":
                 if (args.length < 2) return false;
-                if (!sender.hasPermission("stackconfig.info")) return noPerm(sender);
+                if (!sender.hasPermission("configstack.info")) return noPerm(sender);
                 info(sender, args[1]);
                 return true;
             case "categories": {
-                if (!sender.hasPermission("stackconfig.info")) return noPerm(sender);
+                if (!sender.hasPermission("configstack.info")) return noPerm(sender);
                 List<String> lines = args.length > 1
                     ? CategoryReport.members(args[1], catalog)
                     : CategoryReport.overview(catalog);
