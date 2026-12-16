@@ -91,7 +91,13 @@ final class ItemFieldApplier implements StackApplier {
 
     @Override
     public int maxStackSize() {
-        return StackConfigParser.LEGACY_MAX_STACK_SIZE;
+        return StackConfigParser.LEGACY_BYTE_MAX_STACK_SIZE;
+    }
+
+    @Override
+    public String limitReason() {
+        return "Minecraft before 1.20.5 saves and sends a stack count as one byte, so a stack holds at most "
+            + StackConfigParser.LEGACY_BYTE_MAX_STACK_SIZE + ".";
     }
 
     @Override

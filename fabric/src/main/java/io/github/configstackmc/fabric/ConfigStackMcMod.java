@@ -13,6 +13,7 @@ import io.github.configstackmc.common.ItemIds;
 import io.github.configstackmc.common.StackConfig;
 import io.github.configstackmc.common.StackConfigParser;
 import io.github.configstackmc.common.StackRules;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
@@ -85,19 +86,27 @@ public final class ConfigStackMcMod implements ModInitializer {
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
     //#endif
 
+    /**
+     * The most one stack can hold with this mod: the game's own limits (99 per stack, 64 per slot before
+     * 1.20.5, one byte for the count before 1.20.5) are lifted by the mixins in this mod.
+     */
+    public static final int MAX_STACK_SIZE = StackConfigParser.HARD_MAX_STACK_SIZE;
+    /** The game's own per-slot limit for chests, the player's inventory and most other containers. */
     //#if MC >= 1.20.5
-    /** Since 1.20.5 a stack size is a data component, which allows up to 99. */
-    private static final int SLOT_LIMIT = StackConfigParser.GAME_MAX_STACK_SIZE;
+    public static final int VANILLA_SLOT_LIMIT = StackConfigParser.GAME_MAX_STACK_SIZE;
     //#else
-    /** Before 1.20.5 a slot never holds more than 64, whatever the item says. */
-    private static final int SLOT_LIMIT = StackConfigParser.LEGACY_MAX_STACK_SIZE;
+    public static final int VANILLA_SLOT_LIMIT = StackConfigParser.LEGACY_MAX_STACK_SIZE;
     //#endif
+    /** True in a player's game (singleplayer included), false on a dedicated server. */
+    private static final boolean CLIENT = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
 
     private static volatile StackConfig config = StackConfig.empty();
     private static volatile StackRules rules = StackRules.empty();
     private static volatile List<CatalogItem> catalog = Collections.emptyList();
     /** Final stack size per item object, so the hot getMaxStackSize path is a single map lookup. */
     private static volatile Map<Item, Integer> sizes = Collections.emptyMap();
+    /** The largest configured stack size, so containers know how far to raise their own limit. */
+    private static volatile int largest = 0;
     /** Set once the game has bound item tags; before that, tag lines simply match nothing yet. */
     private static volatile boolean tagsLoaded = false;
 
@@ -177,6 +186,16 @@ public final class ConfigStackMcMod implements ModInitializer {
         return !sizes.isEmpty();
     }
 
+    /**
+     * The per-slot limit a container should use instead of {@code vanilla}. On a server it rises to the
+     * largest configured size. In a player's game it always allows the most, because the server there
+     * decides the real sizes and the game only has to show them.
+     */
+    public static int containerLimit(int vanilla) {
+        int wanted = CLIENT ? MAX_STACK_SIZE : largest;
+        return Math.max(vanilla, wanted);
+    }
+
     /** The configured stack size for this item, or null when the config leaves it alone. */
     public static Integer sizeFor(Item item) {
         return sizes.get(item);
@@ -216,19 +235,18 @@ public final class ConfigStackMcMod implements ModInitializer {
         }
 
         StackRules resolved = StackRules.resolve(config, items, logger());
-        if (SLOT_LIMIT < StackConfigParser.GAME_MAX_STACK_SIZE) {
-            resolved = resolved.capTo(SLOT_LIMIT,
-                "Minecraft before 1.20.5 cannot hold more than " + SLOT_LIMIT + " items in one slot.", logger());
-        }
         Map<Item, Integer> newSizes = new IdentityHashMap<>();
         for (Map.Entry<String, StackRules.Match> entry : resolved.all().entrySet()) {
             Item item = byId.get(entry.getKey());
             if (item != null) newSizes.put(item, entry.getValue().maxStackSize());
         }
+        int newLargest = 0;
+        for (int size : newSizes.values()) newLargest = Math.max(newLargest, size);
 
         catalog = Collections.unmodifiableList(items);
         rules = resolved;
         sizes = newSizes;
+        largest = newLargest;
     }
 
     private static Iterable<Item> itemRegistry() {

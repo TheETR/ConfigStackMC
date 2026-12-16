@@ -53,6 +53,20 @@ async function checkCommands (cmd) {
   console.log(`${gone.ok ? 'PASS' : 'FAIL'} ${gone.name}: ${gone.detail}`)
 }
 
+
+// The config asks for snowball: 1000. Paper and Spigot lower that to what the game can save and send
+// (99 from 1.20.5, 127 before); the Fabric mod keeps 1000.
+const SERVER_KIND = process.env.SERVER_KIND || 'paper'
+const bigLimit = () => SERVER_KIND === 'fabric' ? 1000 : (atLeast('1.20.5') ? 99 : 127)
+async function checkLimits (cmd) {
+  const answer = await cmd('configstack info minecraft:snowball')
+  const match = answer.match(/Configured stack size: (\d+)/)
+  const ok = !!match && Number(match[1]) === bigLimit()
+  const result = { name: `snowball: 1000 becomes ${bigLimit()}`, ok, detail: answer.replace(/\s+/g, ' ').slice(0, 200) }
+  results.push(result)
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${result.name}: ${result.detail}`)
+}
+
 async function main () {
   const rcon = await connectRcon()
   const cmd = text => rcon.send(text)
@@ -63,6 +77,7 @@ async function main () {
   // server runs with the mod and that its command answers.
   if (!require('minecraft-protocol').supportedVersions.includes(CLIENT_VERSION) && !require('minecraft-data')(CLIENT_VERSION)) {
     await checkCommands(cmd)
+    await checkLimits(cmd)
     const ok = results.every(r => r.ok)
     require('fs').writeFileSync('results.json', JSON.stringify({ server: SERVER_VERSION, client: CLIENT_VERSION, results }, null, 2))
     await rcon.end()
@@ -183,6 +198,28 @@ async function main () {
   await cmd(`gamemode survival ${NAME}`)
   await cmd('gamerule doTileDrops true')
   await checkCommands(cmd)
+  await checkLimits(cmd)
+
+  // A big stack: the server must keep every snowball, and on Fabric they must sit in one slot.
+  {
+    let ok = false
+    let detail = ''
+    try {
+      await reset()
+      await give('snowball', 200); await settle()
+      const total = await serverCount('snowball')
+      const data = await cmd(`data get entity ${NAME} Inventory[0]`)
+      const match = data.match(/[Cc]ount: (\d+)/)
+      const first = match ? Number(match[1]) : 0
+      const wanted = Math.min(200, bigLimit())
+      ok = total === 200 && (SERVER_KIND === 'fabric' ? first === wanted : first >= 1 && first <= wanted)
+      detail = `server ${total} snowballs, first stack ${first}, expected ${SERVER_KIND === 'fabric' ? wanted : `at most ${wanted}`}`
+    } catch (error) {
+      detail = `error: ${error.message}`
+    }
+    results.push({ name: 'Give 200 snowballs (big stack)', ok, detail })
+    console.log(`${ok ? 'PASS' : 'FAIL'} Give 200 snowballs (big stack): ${detail}`)
+  }
 
   await scenario('Pick up a 64 stack and drop it on a small stack (cursor merge)', 'ender_pearl', 70, async () => {
     await give('ender_pearl', 64); await give('ender_pearl', 6); await settle()

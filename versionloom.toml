@@ -8,7 +8,10 @@ file = "build.gradle"
 pattern = "version\\s*=\\s*'([^']+)'"
 
 [minecraft]
-minimum = "1.13"
+minimum = "1.8.8"
+# Paper's 1.12 and 1.12.1 servers can no longer start: they download the game from an address Mojang
+# has taken down, so the plugin can't be tested there. Servers on 1.12 should use 1.12.2.
+exclude = ["1.12", "1.12.1"]
 
 [release]
 title = "{{name}} v{{version}}, MC {{span}}{{latest}}"
@@ -19,9 +22,18 @@ batch_size = 8
 when = "<1.20.5"
 text = """
 > [!NOTE]
-> Before Minecraft 1.20.5 a slot holds at most 64 items, so larger sizes in the config are lowered to 64. \
-Players' game clients are not told about changed stack sizes on these versions: stacks work, but while moving \
-items the client can briefly show the vanilla amount until the server corrects it."""
+> Before Minecraft 1.20.5, Paper and Spigot allow up to 127 items per stack (a player's game shows at most 64 in chests), \
+and the Fabric mod up to 1,000,000. On Fabric, players need the mod too to see stacks above 127, and a world with such \
+stacks needs the mod to load them. Players' game clients are not told about changed stack sizes on these versions: \
+stacks work, but while moving items the client can briefly show the vanilla amount until the server corrects it."""
+
+[[note]]
+when = "<1.13"
+text = """
+> [!WARNING]
+> **Labs:** Minecraft 1.8.8 to 1.12.2 is new and still being tested. These servers use the item names from before \
+Minecraft 1.13: renamed items such as `snowball` or `wooden_sword` work with their new names, the rest go by their old \
+Bukkit name in lower case (`wool` covers every colour). Item tags and categories built on new names match less."""
 
 # The pull request check (versionloom check --ci, then build --all) builds the Paper jar and the
 # Fabric jar for these versions: the oldest, and both sides of every place where the Fabric code or
@@ -57,14 +69,24 @@ build = "once"
 label = "Paper, Spigot or Purpur server"
 install_to = "plugins/"
 loaders = ["paper", "spigot", "bukkit", "purpur", "folia"]
-minimum = "1.13"
+minimum = "1.8.8"
 jdk = 21
 run_jdk = 25          # Gradle itself runs on Java 25 (Fabric Loom needs it); JDK 21 compiles
 command = """chmod +x ./gradlew && ./gradlew :common:test :paper:jar --configure-on-demand --no-daemon --stacktrace \
   -Porg.gradle.java.installations.fromEnv=JAVA_HOME_{{jdk}}_X64 -PjavaVersion=21"""
 artifact = "paper/build/libs/*-paper.jar"
-requirements = "The Paper jar is the same plugin in every release and works on servers from Minecraft 1.13 up."
+requirements = "The Paper jar is the same plugin in every release and works on servers from Minecraft 1.8.8 up. {{labs}}"
 missing = "Paper has no build for this Minecraft version yet. The Paper jar is added to this release automatically once it does."
+
+# Minecraft 1.8.8 to 1.12.2: the jar is rewritten by VersionLoom Labs for the older server API.
+[target.labs]
+check = ["1.8.8", "1.12.2"]
+
+# On every test server, check that the plugin found where the server keeps stack sizes and that its
+# command knows the items.
+[target.smoke]
+commands = ["configstack info minecraft:ender_pearl"]
+expect = ["Changing stack sizes through", "config lines covering", "Item: minecraft:ender_pearl"]
 
 # A Fabric jar per Minecraft version. Versions whose jars are the same code share one release.
 [[target]]

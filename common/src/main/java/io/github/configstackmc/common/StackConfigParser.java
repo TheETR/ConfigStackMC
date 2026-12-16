@@ -9,19 +9,26 @@ import java.util.*;
  * use is skipped with a warning, so a typo never stops a server or a world from starting.
  */
 public final class StackConfigParser {
+    /** The most the config accepts. The Fabric mod reaches it; every other platform has a lower limit. */
+    public static final int HARD_MAX_STACK_SIZE = 1_000_000;
+    /** Since Minecraft 1.20.5 the game itself allows at most 99 per stack. */
     public static final int GAME_MAX_STACK_SIZE = 99;
-    /** Before Minecraft 1.20.5 a slot never holds more than 64, whatever an item asks for. */
+    /** Before Minecraft 1.20.5 a stack count is saved and sent as one byte, so 127 is the most it can hold. */
+    public static final int LEGACY_BYTE_MAX_STACK_SIZE = 127;
+    /** Before Minecraft 1.20.5 a vanilla slot never holds more than 64, whatever an item asks for. */
     public static final int LEGACY_MAX_STACK_SIZE = 64;
 
     public static final String DEFAULT_CONFIG = String.join("\n",
         "# ConfigStackMC",
         "#",
         "# Nothing in this file changes the game until you remove a # in front of a line or add your own.",
-        "# Stack sizes go from 1 up to max-allowed-stack-size. Minecraft itself never allows more than 99",
-        "# (64 before Minecraft 1.20.5, so larger numbers are lowered to 64 there).",
+        "# Stack sizes go from 1 up to max-allowed-stack-size. Each server type has its own top limit, and",
+        "# larger numbers are lowered to it with a warning in the log:",
+        "#   Paper and Spigot: 99 from Minecraft 1.20.5, 127 before that.",
+        "#   Fabric: 1000000. Above 99 (above 127 before 1.20.5) players need ConfigStackMC in their own game too.",
         "# After editing, run /configstack reload.",
         "",
-        "max-allowed-stack-size: 99",
+        "max-allowed-stack-size: 1000000",
         "",
         "# Logs a warning when you raise items that keep their own data (shulker boxes, bundles, tools, armor...).",
         "warn-dangerous-items: true",
@@ -60,7 +67,7 @@ public final class StackConfigParser {
     private StackConfigParser() {}
 
     public static StackConfig parse(String text, ConfigLogger logger) {
-        int maxAllowed = GAME_MAX_STACK_SIZE;
+        int maxAllowed = HARD_MAX_STACK_SIZE;
         boolean warnDangerous = true;
         int invalid = 0;
         Section section = Section.NONE;
@@ -127,7 +134,7 @@ public final class StackConfigParser {
             }
         }
 
-        int effectiveMax = Math.min(maxAllowed, GAME_MAX_STACK_SIZE);
+        int effectiveMax = Math.min(maxAllowed, HARD_MAX_STACK_SIZE);
         List<StackRule> rules = new ArrayList<>();
         for (PendingRule rule : pending) {
             int size;
@@ -249,13 +256,13 @@ public final class StackConfigParser {
         try {
             int parsed = Integer.parseInt(unquote(value));
             if (parsed < 1) {
-                logger.warn("Line " + line + ": max-allowed-stack-size must be at least 1, using " + GAME_MAX_STACK_SIZE);
-                return GAME_MAX_STACK_SIZE;
+                logger.warn("Line " + line + ": max-allowed-stack-size must be at least 1, using " + HARD_MAX_STACK_SIZE);
+                return HARD_MAX_STACK_SIZE;
             }
-            return Math.min(parsed, GAME_MAX_STACK_SIZE);
+            return Math.min(parsed, HARD_MAX_STACK_SIZE);
         } catch (NumberFormatException ex) {
-            logger.warn("Line " + line + ": max-allowed-stack-size is not a number, using " + GAME_MAX_STACK_SIZE);
-            return GAME_MAX_STACK_SIZE;
+            logger.warn("Line " + line + ": max-allowed-stack-size is not a number, using " + HARD_MAX_STACK_SIZE);
+            return HARD_MAX_STACK_SIZE;
         }
     }
 

@@ -14,6 +14,9 @@ interface StackApplier {
     /** The largest stack size this server can hold in one slot. */
     int maxStackSize();
 
+    /** Why {@link #maxStackSize()} is the limit, for the warning when the config asks for more. */
+    String limitReason();
+
     /** Makes exactly these materials use these stack sizes; every other material goes back to vanilla. */
     void apply(Map<Material, Integer> sizes);
 

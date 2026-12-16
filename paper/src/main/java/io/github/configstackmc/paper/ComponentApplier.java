@@ -74,6 +74,11 @@ final class ComponentApplier implements StackApplier, Listener {
     }
 
     @Override
+    public String limitReason() {
+        return "Paper and Spigot allow at most " + StackConfigParser.GAME_MAX_STACK_SIZE + " items per stack.";
+    }
+
+    @Override
     public void apply(Map<Material, Integer> newSizes) {
         sizes = new HashMap<>(newSizes);
         for (Player player : Bukkit.getOnlinePlayers()) {

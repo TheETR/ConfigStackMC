@@ -24,9 +24,20 @@ items:
   Bad Id: 64
   egg: 0
   snowball: -1
-  ender_pearl: 100
+  ender_pearl: 1000001
 """, ConfigLogger.noop());
         assertTrue(cfg.rules().isEmpty()); assertEquals(4, cfg.invalidRuleCount());
+    }
+    @Test void acceptsSizesUpToAMillion() {
+        StackConfig cfg = StackConfigParser.parse("items:\n  snowball: 1000000\n  egg: 500\n", ConfigLogger.noop());
+        assertEquals(1_000_000, cfg.rule("minecraft:snowball").orElseThrow().maxStackSize());
+        assertEquals(500, cfg.rule("minecraft:egg").orElseThrow().maxStackSize());
+        assertEquals(StackConfigParser.HARD_MAX_STACK_SIZE, cfg.maxAllowedStackSize());
+    }
+    @Test void oldDefaultLimitStillLimits() {
+        StackConfig cfg = StackConfigParser.parse("max-allowed-stack-size: 99\nitems:\n  egg: 500\n", ConfigLogger.noop());
+        assertTrue(cfg.rules().isEmpty());
+        assertEquals(1, cfg.invalidRuleCount());
     }
     @Test void ignoresCommentsAndBlankLines() {
         StackConfig cfg = StackConfigParser.parse("""

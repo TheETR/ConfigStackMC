@@ -2,7 +2,7 @@ name: ConfigStackMC
 version: ${version}
 main: io.github.configstackmc.paper.ConfigStackMcPlugin
 api-version: '${paperApiVersionShort}'
-description: Configurable per-item max stack sizes for Paper and Spigot servers from Minecraft 1.13 up.
+description: Configurable per-item max stack sizes for Paper and Spigot servers from Minecraft 1.8.8 up.
 authors: [TheETR]
 website: https://github.com/TheETR/ConfigStackMC
 commands:

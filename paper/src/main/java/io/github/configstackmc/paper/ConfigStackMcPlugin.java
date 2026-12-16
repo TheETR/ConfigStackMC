@@ -51,6 +51,8 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
     private Map<String, Material> materialsById = Collections.emptyMap();
     private StackApplier applier;
     private InventoryGuard guard;
+    /** Raises slots above 64 before Minecraft 1.20.5; null on newer servers. */
+    private LegacySlotLimits slotLimits;
 
     @Override
     public void onEnable() {
@@ -58,6 +60,7 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
         if (applier == null) {
             try {
                 applier = ItemFieldApplier.create(getLogger());
+                slotLimits = LegacySlotLimits.register(this);
             } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
                 getLogger().severe("This server version is not supported: ConfigStackMC could not find where it keeps "
                     + "item stack sizes (" + exception + "). Nothing was changed.");
@@ -108,10 +111,7 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
         }
         catalog = buildCatalog();
         StackRules resolved = StackRules.resolve(config, catalog, logger());
-        if (applier.maxStackSize() < StackConfigParser.GAME_MAX_STACK_SIZE) {
-            resolved = resolved.capTo(applier.maxStackSize(),
-                "Minecraft before 1.20.5 cannot hold more than " + applier.maxStackSize() + " items in one slot.", logger());
-        }
+        resolved = resolved.capTo(applier.maxStackSize(), applier.limitReason(), logger());
         rules = resolved;
 
         Map<Material, Integer> sizes = new HashMap<>();
@@ -120,6 +120,11 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
             if (material != null) sizes.put(material, entry.getValue().maxStackSize());
         }
         applier.apply(sizes);
+        if (slotLimits != null) {
+            int largest = 0;
+            for (int size : sizes.values()) largest = Math.max(largest, size);
+            slotLimits.setLargest(largest);
+        }
         if (guard != null) guard.setChanged(sizes.keySet());
         getLogger().info("Loaded " + config.rules().size() + " config lines covering " + rules.size()
             + " items; skipped " + config.invalidRuleCount() + " invalid lines.");
@@ -144,20 +149,14 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
         List<CatalogItem> items = new ArrayList<>();
         Map<String, Material> byId = new HashMap<>();
         for (Material material : Material.values()) {
-            if (!isRealItem(material)) continue;
-            String id = material.getKey().toString();
+            if (!ItemNames.isRealItem(material)) continue;
+            String id = ItemNames.id(material);
             Set<String> tags = tagsByMaterial.get(material);
             items.add(new CatalogItem(id, material.isBlock(), tags == null ? Collections.<String>emptySet() : tags));
             byId.put(id, material);
         }
         materialsById = byId;
         return items;
-    }
-
-    private static boolean isRealItem(Material material) {
-        if (material.isLegacy() || !material.isItem()) return false;
-        String name = material.name();
-        return !name.equals("AIR") && !name.endsWith("_AIR");
     }
 
     private ConfigLogger logger() {

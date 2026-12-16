@@ -1,9 +1,10 @@
-max-allowed-stack-size: 99
+max-allowed-stack-size: 1000000
 warn-dangerous-items: false
 categories:
 tags:
 items:
   ender_pearl: 64
+  snowball: 1000
   diamond_sword: 16
   writable_book: 16
   enchanted_book: 16

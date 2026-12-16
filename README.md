@@ -29,9 +29,9 @@
 
 ---
 
-ConfigStackMC is a Paper and Spigot plugin and a Fabric mod that changes how many items fit in one stack. Let ender pearls, snowballs, eggs, potions or totems stack to 64, raise blocks and ingots to 99 (on Minecraft 1.20.5 and newer), or lower anything you like. You can set sizes item by item, by category or by item tag, and modded items work the same way.
+ConfigStackMC is a Paper and Spigot plugin and a Fabric mod that changes how many items fit in one stack. Let ender pearls, snowballs, eggs, potions or totems stack to 64, raise blocks and ingots to 99, go up to 1,000,000 with the Fabric mod, or lower anything you like. You can set sizes item by item, by category or by item tag, and modded items work the same way.
 
-It runs on Paper, Spigot and Purpur servers from Minecraft 1.13 up, and as a Fabric mod in singleplayer and on Fabric servers from 1.14.4 up. Items you leave out of the config keep their normal stack size.
+It runs on Paper, Spigot and Purpur servers from Minecraft 1.13 up (1.8.8 to 1.12.2 in testing), and as a Fabric mod in singleplayer and on Fabric servers from 1.14.4 up. Items you leave out of the config keep their normal stack size.
 
 By default, the included config uses vanilla values, so installing ConfigStackMC does **not** change gameplay until you edit it.
 
@@ -103,9 +103,21 @@ ConfigStackMC is designed to work on the logical server side. If your server set
 | Platform | Minecraft versions | Notes |
 | --- | --- | --- |
 | Paper, Spigot, Purpur | 1.13 and newer | One plugin jar for all of them. |
+| Paper, Spigot | 1.8.8 to 1.12.2 (Labs) | The same plugin, adapted by VersionLoom Labs. Still being tested, see below. |
 | Fabric | 1.14.4 and newer | Each release's jar loads on the Minecraft versions named in it. Needs Fabric API. |
 
-Before Minecraft 1.20.5, the game itself allows at most 64 items in a slot, so larger sizes in the config are lowered to 64 there. On those versions players' game clients are also not told about changed stack sizes: stacks work, but while moving items a client can briefly show the vanilla amount until the server corrects it. From 1.20.5 on, everything up to 99 works and clients show it right away.
+How big a stack can get depends on where ConfigStackMC runs. Larger sizes in the config are lowered to the limit, with a warning in the log.
+
+| Where | Largest stack | Players need ConfigStackMC too? |
+| --- | --- | --- |
+| Paper, Spigot, Purpur on 1.20.5 and newer | 99 | No |
+| Paper, Spigot, Purpur on 1.8.8 to 1.20.4 | 127 | No |
+| Fabric, every version | 1,000,000 | Only for stacks above 99 (above 127 before 1.20.5) |
+
+- **Paper and Spigot:** a plugin can't change the player's game, so it stays inside what the game itself can save and send: 99 from 1.20.5 on, and 127 before that. On 1.8.8 to 1.20.4 a player's game still shows at most 64 in chests, even when the stack holds more. Players' game clients there are also not told about changed stack sizes: stacks work, but while moving items a client can briefly show the vanilla amount until the server corrects it.
+- **Fabric:** the mod changes how the game saves, sends and limits stacks, so a stack can hold up to 1,000,000. A player who joins without the mod can still play, but sees at most 99 (127 in their inventory and 64 in chests before 1.20.5) for bigger stacks. The server keeps the real count.
+- **Removing the mod:** worlds saved with stacks above 99 (above 127 before 1.20.5) need ConfigStackMC to load them. Without it, those stacks are lost or cut down. Lower the sizes in the config and let the world save once before you remove the mod.
+- **Minecraft 1.8.8 to 1.12.2 (Labs):** these servers still use the item names from before 1.13. Common renamed items such as `snowball` or `wooden_sword` work with their new names; other items go by their old Bukkit name in lower case, and `wool` covers every colour. Item tags don't exist there, so tag lines match nothing. On 1.8.8 the anvil protection for stacked items is off, because that server has no anvil event.
 
 Pick the release made for your Minecraft version.
 
@@ -250,7 +262,7 @@ Apart from `all_items` and `all_blocks`, categories only contain vanilla items. 
 - `minecraft:totem_of_undying` also works.
 - Items not covered by any line stay completely vanilla.
 - Invalid lines are skipped with a warning in the log instead of crashing the server or game.
-- Stack sizes must be from `1` to the safe API limit, currently `99`.
+- Stack sizes go from `1` to `max-allowed-stack-size`, and never above the limit of the server type (see [Compatibility](#-compatibility)).
 
 ### Modded items
 
