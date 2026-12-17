@@ -7,6 +7,9 @@
   <a href="https://github.com/TheETR/ConfigStackMC/releases">
     <img src="https://img.shields.io/github/downloads/TheETR/ConfigStackMC/total?style=for-the-badge&logo=github&label=Downloads" alt="GitHub release downloads">
   </a>
+  <a href="#-compatibility">
+    <img src=".github/compatibility-badge.svg" alt="Minecraft versions">
+  </a>
   <a href="https://github.com/TheETR/ConfigStackMC/actions/workflows/release.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/TheETR/ConfigStackMC/release.yml?branch=main&style=for-the-badge&logo=githubactions&label=Release%20Build" alt="Release workflow status">
   </a>
@@ -105,6 +108,78 @@ ConfigStackMC is designed to work on the logical server side. If your server set
 | Paper, Spigot, Purpur | 1.13 and newer | One plugin jar for all of them. |
 | Paper, Spigot | 1.8.8 to 1.12.2 (Labs) | The same plugin, adapted by VersionLoom Labs. Still being tested, see below. |
 | Fabric | 1.14.4 and newer | Each release's jar loads on the Minecraft versions named in it. Needs Fabric API. |
+
+Every Minecraft version, and what is known about it: green loaded on a real server in a test, amber was built, purple was carried back to old versions by Labs.
+
+<!-- versionloom:compatibility -->
+
+![ConfigStackMC on each Minecraft version and loader](.github/compatibility.svg)
+
+| Minecraft | Paper, Spigot or Purpur server | Fabric (singleplayer or server) | Download |
+| --- | --- | --- | --- |
+| 26.4 | ✅ | ✅ | [v1.4.0-mc26.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.4) |
+| 26.3 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
+| 26.2 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
+| 26.1.2 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
+| 26.1.1 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
+| 26.1 | – | ✅ | [v1.4.0-mc26.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1) |
+| 1.21.11 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.10 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.9 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.8 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.7 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.6 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.5 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.4 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.3 | ✅ | ✅ | [v1.4.0-mc1.21.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.3) |
+| 1.21.2 | – | ✅ | [v1.4.0-mc1.21.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.21.2) |
+| 1.21.1 | ✅ | ✅ | [v1.4.0-mc1.20.5](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.5) |
+| 1.21 | ✅ | ✅ | [v1.4.0-mc1.20.5](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.5) |
+| 1.20.6 | ✅ | ✅ | [v1.4.0-mc1.20.5](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.5) |
+| 1.20.5 | ✅ | ✅ | [v1.4.0-mc1.20.5](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.5) |
+| 1.20.4 | ✅ | ✅ | [v1.4.0-mc1.20.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.4) |
+| 1.20.3 | – | ✅ | [v1.4.0-mc1.20.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20.3) |
+| 1.20.2 | ✅ | ✅ | [v1.4.0-mc1.20](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20) |
+| 1.20.1 | ✅ | ✅ | [v1.4.0-mc1.20](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20) |
+| 1.20 | ✅ | ✅ | [v1.4.0-mc1.20](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.20) |
+| 1.19.4 | ✅ | ✅ | [v1.4.0-mc1.19.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.19.3) |
+| 1.19.3 | ✅ | ✅ | [v1.4.0-mc1.19.3](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.19.3) |
+| 1.19.2 | ✅ | ✅ | [v1.4.0-mc1.19](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.19) |
+| 1.19.1 | ✅ | ✅ | [v1.4.0-mc1.19](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.19) |
+| 1.19 | ✅ | ✅ | [v1.4.0-mc1.19](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.19) |
+| 1.18.2 | ✅ | ✅ | [v1.4.0-mc1.18.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.18.2) |
+| 1.18.1 | ✅ | ✅ | [v1.4.0-mc1.18](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.18) |
+| 1.18 | ✅ | ✅ | [v1.4.0-mc1.18](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.18) |
+| 1.17.1 | ✅ | ✅ | [v1.4.0-mc1.17](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.17) |
+| 1.17 | ✅ | ✅ | [v1.4.0-mc1.17](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.17) |
+| 1.16.5 | ✅ | ✅ | [v1.4.0-mc1.16.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16.2) |
+| 1.16.4 | ✅ | ✅ | [v1.4.0-mc1.16.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16.2) |
+| 1.16.3 | ✅ | ✅ | [v1.4.0-mc1.16.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16.2) |
+| 1.16.2 | ✅ | ✅ | [v1.4.0-mc1.16.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16.2) |
+| 1.16.1 | ✅ | ✅ | [v1.4.0-mc1.16.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16.1) |
+| 1.16 | – | ✅ | [v1.4.0-mc1.16](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.16) |
+| 1.15.2 | ✅ | ✅ | [v1.4.0-mc1.14.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.14.4) |
+| 1.15.1 | ✅ | ✅ | [v1.4.0-mc1.14.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.14.4) |
+| 1.15 | ✅ | ✅ | [v1.4.0-mc1.14.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.14.4) |
+| 1.14.4 | ✅ | ✅ | [v1.4.0-mc1.14.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.14.4) |
+| 1.14.3 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.14.2 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.14.1 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.14 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.13.2 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.13.1 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.13 | ✅ | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.12.2 | ✅ Labs | – | [v1.4.0-mc1.12.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.12.2) |
+| 1.11.2 | ✅ Labs | – | [v1.4.0-mc1.11.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.11.2) |
+| 1.10.2 | ✅ Labs | – | [v1.4.0-mc1.10.2](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.10.2) |
+| 1.9.4 | ✅ Labs | – | [v1.4.0-mc1.9.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.9.4) |
+| 1.8.8 | ✅ Labs | – | [v1.4.0-mc1.8.8](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc1.8.8) |
+
+<sub>✅ loaded on a real server in a test · ✓ built · Labs: carried back to this version by [VersionLoom Labs](https://github.com/TheETR/VersionLoom/blob/main/docs/labs.md)</sub>
+
+<sub>Kept up to date by [VersionLoom](https://github.com/TheETR/VersionLoom).</sub>
+
+<!-- /versionloom:compatibility -->
 
 How big a stack can get depends on where ConfigStackMC runs. Larger sizes in the config are lowered to the limit, with a warning in the log.
 

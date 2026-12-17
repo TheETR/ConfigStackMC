@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1047" height="200" viewBox="0 0 1047 200" role="img" aria-labelledby="title desc">
+<title id="title">ConfigStackMC v1.4.0: Minecraft compatibility</title><desc id="desc">57 Minecraft versions (1.8.8–26.4) have a jar; 57 of them loaded on a real server in a test.</desc>
+<defs><pattern id="twill" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.025" stroke-width="3"/></pattern></defs>
+<rect width="1047" height="200" rx="12" fill="#0d1117"/><rect width="1047" height="200" rx="12" fill="url(#twill)" stroke="#30363d"/>
+<g font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="20" y="30" fill="#e6edf3" font-size="16" font-weight="600">ConfigStackMC <tspan fill="#8b949e" font-weight="400">v1.4.0</tspan></text>
+<text x="20" y="48" fill="#8b949e" font-size="11">Minecraft 1.8.8–26.4 · 57 versions with a jar · 57 loaded on a real server</text>
+<line x1="232.3" y1="58.0" x2="232.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="246.3" y1="58.0" x2="246.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="260.3" y1="58.0" x2="260.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="274.3" y1="58.0" x2="274.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="288.3" y1="58.0" x2="288.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="302.3" y1="58.0" x2="302.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="316.3" y1="58.0" x2="316.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="330.3" y1="58.0" x2="330.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="344.3" y1="58.0" x2="344.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="358.3" y1="58.0" x2="358.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="372.3" y1="58.0" x2="372.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="386.3" y1="58.0" x2="386.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="400.3" y1="58.0" x2="400.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="414.3" y1="58.0" x2="414.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="428.3" y1="58.0" x2="428.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="442.3" y1="58.0" x2="442.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="456.3" y1="58.0" x2="456.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="470.3" y1="58.0" x2="470.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="484.3" y1="58.0" x2="484.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="498.3" y1="58.0" x2="498.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="512.3" y1="58.0" x2="512.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="526.3" y1="58.0" x2="526.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="540.3" y1="58.0" x2="540.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="554.3" y1="58.0" x2="554.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="568.3" y1="58.0" x2="568.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="582.3" y1="58.0" x2="582.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="596.3" y1="58.0" x2="596.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="610.3" y1="58.0" x2="610.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="624.3" y1="58.0" x2="624.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="638.3" y1="58.0" x2="638.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="652.3" y1="58.0" x2="652.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="666.3" y1="58.0" x2="666.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="680.3" y1="58.0" x2="680.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="694.3" y1="58.0" x2="694.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="708.3" y1="58.0" x2="708.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="722.3" y1="58.0" x2="722.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="736.3" y1="58.0" x2="736.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="750.3" y1="58.0" x2="750.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="764.3" y1="58.0" x2="764.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="778.3" y1="58.0" x2="778.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="792.3" y1="58.0" x2="792.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="806.3" y1="58.0" x2="806.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="820.3" y1="58.0" x2="820.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="834.3" y1="58.0" x2="834.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="848.3" y1="58.0" x2="848.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="862.3" y1="58.0" x2="862.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="876.3" y1="58.0" x2="876.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="890.3" y1="58.0" x2="890.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="904.3" y1="58.0" x2="904.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="918.3" y1="58.0" x2="918.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="932.3" y1="58.0" x2="932.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="946.3" y1="58.0" x2="946.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="960.3" y1="58.0" x2="960.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="974.3" y1="58.0" x2="974.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="988.3" y1="58.0" x2="988.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="1002.3" y1="58.0" x2="1002.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<line x1="1016.3" y1="58.0" x2="1016.3" y2="104.0" stroke="#21262d" stroke-width="2"/>
+<text x="213.3" y="75.0" fill="#c9d1d9" font-size="12" text-anchor="end">Paper, Spigot or Purpur server</text>
+<line x1="225.3" y1="71.0" x2="1023.3" y2="71.0" stroke="#30363d" stroke-width="2"/>
+<rect x="226.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#a371f7" stroke="#8957e5" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.8.8: Labs, loaded on a real server</title></rect>
+<rect x="242.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#a371f7" stroke="#8957e5" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.9.4: Labs, loaded on a real server</title></rect>
+<rect x="254.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#a371f7" stroke="#8957e5" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.10.2: Labs, loaded on a real server</title></rect>
+<rect x="270.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#a371f7" stroke="#8957e5" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.11.2: Labs, loaded on a real server</title></rect>
+<rect x="282.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#a371f7" stroke="#8957e5" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.12.2: Labs, loaded on a real server</title></rect>
+<rect x="298.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.13: loaded on a real server</title></rect>
+<rect x="310.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.13.1: loaded on a real server</title></rect>
+<rect x="326.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.13.2: loaded on a real server</title></rect>
+<rect x="338.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.14: loaded on a real server</title></rect>
+<rect x="354.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.14.1: loaded on a real server</title></rect>
+<rect x="366.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.14.2: loaded on a real server</title></rect>
+<rect x="382.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.14.3: loaded on a real server</title></rect>
+<rect x="394.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.14.4: loaded on a real server</title></rect>
+<rect x="410.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.15: loaded on a real server</title></rect>
+<rect x="422.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.15.1: loaded on a real server</title></rect>
+<rect x="438.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.15.2: loaded on a real server</title></rect>
+<rect x="466.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.16.1: loaded on a real server</title></rect>
+<rect x="478.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.16.2: loaded on a real server</title></rect>
+<rect x="494.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.16.3: loaded on a real server</title></rect>
+<rect x="506.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.16.4: loaded on a real server</title></rect>
+<rect x="522.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.16.5: loaded on a real server</title></rect>
+<rect x="534.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.17: loaded on a real server</title></rect>
+<rect x="550.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.17.1: loaded on a real server</title></rect>
+<rect x="562.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.18: loaded on a real server</title></rect>
+<rect x="578.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.18.1: loaded on a real server</title></rect>
+<rect x="590.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.18.2: loaded on a real server</title></rect>
+<rect x="606.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.19: loaded on a real server</title></rect>
+<rect x="618.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.19.1: loaded on a real server</title></rect>
+<rect x="634.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.19.2: loaded on a real server</title></rect>
+<rect x="646.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.19.3: loaded on a real server</title></rect>
+<rect x="662.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.19.4: loaded on a real server</title></rect>
+<rect x="674.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20: loaded on a real server</title></rect>
+<rect x="690.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20.1: loaded on a real server</title></rect>
+<rect x="702.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20.2: loaded on a real server</title></rect>
+<rect x="730.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20.4: loaded on a real server</title></rect>
+<rect x="746.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20.5: loaded on a real server</title></rect>
+<rect x="758.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.20.6: loaded on a real server</title></rect>
+<rect x="774.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21: loaded on a real server</title></rect>
+<rect x="786.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.1: loaded on a real server</title></rect>
+<rect x="814.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.3: loaded on a real server</title></rect>
+<rect x="830.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.4: loaded on a real server</title></rect>
+<rect x="842.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.5: loaded on a real server</title></rect>
+<rect x="858.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.6: loaded on a real server</title></rect>
+<rect x="870.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.7: loaded on a real server</title></rect>
+<rect x="886.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.8: loaded on a real server</title></rect>
+<rect x="898.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.9: loaded on a real server</title></rect>
+<rect x="914.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.10: loaded on a real server</title></rect>
+<rect x="926.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 1.21.11: loaded on a real server</title></rect>
+<rect x="954.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 26.1.1: loaded on a real server</title></rect>
+<rect x="970.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 26.1.2: loaded on a real server</title></rect>
+<rect x="982.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 26.2: loaded on a real server</title></rect>
+<rect x="998.3" y="65.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 26.3: loaded on a real server</title></rect>
+<rect x="1010.3" y="67.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Paper, Spigot or Purpur server on Minecraft 26.4: loaded on a real server</title></rect>
+<text x="213.3" y="95.0" fill="#c9d1d9" font-size="12" text-anchor="end">Fabric (singleplayer or server)</text>
+<line x1="225.3" y1="91.0" x2="1023.3" y2="91.0" stroke="#30363d" stroke-width="2"/>
+<rect x="396.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.14.4: loaded on a real server</title></rect>
+<rect x="408.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.15: loaded on a real server</title></rect>
+<rect x="424.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.15.1: loaded on a real server</title></rect>
+<rect x="436.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.15.2: loaded on a real server</title></rect>
+<rect x="452.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16: loaded on a real server</title></rect>
+<rect x="464.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16.1: loaded on a real server</title></rect>
+<rect x="480.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16.2: loaded on a real server</title></rect>
+<rect x="492.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16.3: loaded on a real server</title></rect>
+<rect x="508.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16.4: loaded on a real server</title></rect>
+<rect x="520.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.16.5: loaded on a real server</title></rect>
+<rect x="536.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.17: loaded on a real server</title></rect>
+<rect x="548.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.17.1: loaded on a real server</title></rect>
+<rect x="564.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.18: loaded on a real server</title></rect>
+<rect x="576.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.18.1: loaded on a real server</title></rect>
+<rect x="592.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.18.2: loaded on a real server</title></rect>
+<rect x="604.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.19: loaded on a real server</title></rect>
+<rect x="620.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.19.1: loaded on a real server</title></rect>
+<rect x="632.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.19.2: loaded on a real server</title></rect>
+<rect x="648.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.19.3: loaded on a real server</title></rect>
+<rect x="660.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.19.4: loaded on a real server</title></rect>
+<rect x="676.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20: loaded on a real server</title></rect>
+<rect x="688.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.1: loaded on a real server</title></rect>
+<rect x="704.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.2: loaded on a real server</title></rect>
+<rect x="716.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.3: loaded on a real server</title></rect>
+<rect x="732.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.4: loaded on a real server</title></rect>
+<rect x="744.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.5: loaded on a real server</title></rect>
+<rect x="760.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.20.6: loaded on a real server</title></rect>
+<rect x="772.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21: loaded on a real server</title></rect>
+<rect x="788.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.1: loaded on a real server</title></rect>
+<rect x="800.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.2: loaded on a real server</title></rect>
+<rect x="816.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.3: loaded on a real server</title></rect>
+<rect x="828.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.4: loaded on a real server</title></rect>
+<rect x="844.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.5: loaded on a real server</title></rect>
+<rect x="856.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.6: loaded on a real server</title></rect>
+<rect x="872.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.7: loaded on a real server</title></rect>
+<rect x="884.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.8: loaded on a real server</title></rect>
+<rect x="900.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.9: loaded on a real server</title></rect>
+<rect x="912.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.10: loaded on a real server</title></rect>
+<rect x="928.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 1.21.11: loaded on a real server</title></rect>
+<rect x="940.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.1: loaded on a real server</title></rect>
+<rect x="956.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.1.1: loaded on a real server</title></rect>
+<rect x="968.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.1.2: loaded on a real server</title></rect>
+<rect x="984.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.2: loaded on a real server</title></rect>
+<rect x="996.3" y="87.0" width="12.0" height="8.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.3: loaded on a real server</title></rect>
+<rect x="1012.3" y="85.0" width="8.0" height="12.0" rx="4.0" fill="#3fb950" stroke="#2ea043" stroke-width="1"><title>Fabric (singleplayer or server) on Minecraft 26.4: loaded on a real server</title></rect>
+<line x1="232.3" y1="104.0" x2="232.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(232.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.8</text>
+<line x1="246.3" y1="104.0" x2="246.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(246.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.9</text>
+<line x1="260.3" y1="104.0" x2="260.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(260.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.10</text>
+<line x1="274.3" y1="104.0" x2="274.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(274.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.11</text>
+<line x1="288.3" y1="104.0" x2="288.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(288.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.12</text>
+<line x1="302.3" y1="104.0" x2="302.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(302.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.13</text>
+<line x1="344.3" y1="104.0" x2="344.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(344.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.14</text>
+<line x1="414.3" y1="104.0" x2="414.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(414.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.15</text>
+<line x1="456.3" y1="104.0" x2="456.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(456.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.16</text>
+<line x1="540.3" y1="104.0" x2="540.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(540.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.17</text>
+<line x1="568.3" y1="104.0" x2="568.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(568.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.18</text>
+<line x1="610.3" y1="104.0" x2="610.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(610.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.19</text>
+<line x1="680.3" y1="104.0" x2="680.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(680.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.20</text>
+<line x1="778.3" y1="104.0" x2="778.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(778.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">1.21</text>
+<line x1="946.3" y1="104.0" x2="946.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(946.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">26.1</text>
+<line x1="988.3" y1="104.0" x2="988.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(988.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">26.2</text>
+<line x1="1002.3" y1="104.0" x2="1002.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(1002.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">26.3</text>
+<line x1="1016.3" y1="104.0" x2="1016.3" y2="109.0" stroke="#484f58" stroke-width="1"/>
+<text transform="translate(1016.3 116.0) rotate(-50)" fill="#8b949e" font-size="9" text-anchor="end">26.4</text>
+<rect x="20.0" y="152.0" width="12" height="8" rx="4" fill="#3fb950" stroke="#2ea043"/>
+<text x="37.0" y="160.0" fill="#8b949e" font-size="10">loaded on a real server</text>
+<rect x="172.0" y="152.0" width="12" height="8" rx="4" fill="#d29922" stroke="#9e6a03"/>
+<text x="189.0" y="160.0" fill="#8b949e" font-size="10">built</text>
+<rect x="229.2" y="152.0" width="12" height="8" rx="4" fill="#a371f7" stroke="#8957e5"/>
+<text x="246.2" y="160.0" fill="#8b949e" font-size="10">Labs, loaded on a real server</text>
+<rect x="412.6" y="152.0" width="12" height="8" rx="4" fill="#d2a8ff" stroke="#a371f7"/>
+<text x="429.6" y="160.0" fill="#8b949e" font-size="10">Labs, built</text>
+<rect x="501.2" y="152.0" width="12" height="8" rx="4" fill="#f85149" stroke="#da3633"/>
+<text x="518.2" y="160.0" fill="#8b949e" font-size="10">failed</text>
+<text x="20" y="180.0" fill="#6e7681" font-size="9">Woven by VersionLoom from the project's own releases</text>
+</g></svg>

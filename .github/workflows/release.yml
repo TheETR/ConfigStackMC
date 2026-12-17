@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - id: check
-        uses: TheETR/VersionLoom@main
+        uses: TheETR/VersionLoom@v3
         with:
           command: check
           config: versionloom.toml
@@ -108,7 +108,7 @@ jobs:
           key: versionloom-servers-${{ matrix.target }}-${{ join(matrix.smoke.*.minecraft, '-') }}
           restore-keys: versionloom-servers-${{ matrix.target }}-
 
-      - uses: TheETR/VersionLoom@main
+      - uses: TheETR/VersionLoom@v3
         with:
           command: build
           config: versionloom.toml
@@ -142,7 +142,7 @@ jobs:
           pattern: versionloom-*
           path: versionloom-artifacts
 
-      - uses: TheETR/VersionLoom@main
+      - uses: TheETR/VersionLoom@v3
         with:
           command: publish
           config: versionloom.toml
@@ -152,12 +152,20 @@ jobs:
 
       # With [upload] in versionloom.toml: sends new jars on to Modrinth. Without it, or without the
       # MODRINTH_TOKEN secret, this step does nothing.
-      - uses: TheETR/VersionLoom@main
+      - uses: TheETR/VersionLoom@v3
         with:
           command: upload
           config: versionloom.toml
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+      # With [table] in versionloom.toml: writes the compatibility card, badge and table in README.md
+      # again from the releases. Commits only when one of them changed.
+      - uses: TheETR/VersionLoom@v3
+        with:
+          command: table
+          config: versionloom.toml
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
 
   legacy:
     name: Legacy label
@@ -170,7 +178,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: TheETR/VersionLoom@main
+      - uses: TheETR/VersionLoom@v3
         with:
           command: legacy
           config: versionloom.toml

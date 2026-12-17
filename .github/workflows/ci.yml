@@ -72,7 +72,7 @@ jobs:
       # repository's releases, without building or publishing anything. The summary shows what a
       # release run would do right now, and how long the daily check takes.
       - name: Release plan preview (what the daily check would decide today)
-        uses: TheETR/VersionLoom@main
+        uses: TheETR/VersionLoom@v3
         with:
           command: check
           plan: plan-preview.json

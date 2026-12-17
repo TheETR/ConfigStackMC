@@ -136,6 +136,12 @@ fabric_api = "0.28.5+1.15"
 when = "<26.1"
 project = "fabric-legacy"
 
+# The compatibility card, badge and table in README.md, written again after each release.
+[table]
+card = ".github/compatibility.svg"
+badge = ".github/compatibility-badge.svg"
+credit = true
+
 # Modrinth: every new jar goes up to the ConfigStackMC project with its Minecraft versions, loaders
 # and the changelog. Off until the project exists and the MODRINTH_TOKEN secret is set; then remove
 # the # in front of the lines below. The page text is in docs/modrinth.md.
