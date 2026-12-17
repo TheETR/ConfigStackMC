@@ -26,7 +26,7 @@ public final class StackConfigParser {
         "# larger numbers are lowered to it with a warning in the log:",
         "#   Paper and Spigot: 99 from Minecraft 1.20.5, 127 before that.",
         "#   Fabric: 1000000. Above 99 (above 127 before 1.20.5) players need ConfigStackMC in their own game too.",
-        "# After editing, run /configstack reload.",
+        "# After editing, run /configstack reload. In game, /cs set and /cs menu change sizes without opening this file.",
         "",
         "max-allowed-stack-size: 1000000",
         "",
@@ -231,7 +231,7 @@ public final class StackConfigParser {
      * Finds the ':' between key and value. Keys can contain ':' themselves ({@code minecraft:stone: 64}),
      * so this is the last ':' that is followed by whitespace or ends the line, outside quotes.
      */
-    private static int keySeparator(String line) {
+    static int keySeparator(String line) {
         int found = -1;
         boolean quote = false;
         char quoteChar = 0;
@@ -274,7 +274,7 @@ public final class StackConfigParser {
         return value;
     }
 
-    private static String stripComment(String line) {
+    static String stripComment(String line) {
         boolean quote = false;
         char quoteChar = 0;
         StringBuilder out = new StringBuilder();

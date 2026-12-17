@@ -150,6 +150,15 @@ jobs:
           results: versionloom-artifacts
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
 
+      # With [upload] in versionloom.toml: sends new jars on to Modrinth. Without it, or without the
+      # MODRINTH_TOKEN secret, this step does nothing.
+      - uses: TheETR/VersionLoom@main
+        with:
+          command: upload
+          config: versionloom.toml
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
   legacy:
     name: Legacy label
     needs: [publish]

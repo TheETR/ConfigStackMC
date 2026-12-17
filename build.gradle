@@ -4,7 +4,7 @@ plugins {
 
 allprojects {
     group = 'io.github.configstackmc'
-    version = '1.1.0'
+    version = '1.4.0'
 }
 
 // Fabric Loom 1.19 needs Gradle 9.8 (Minecraft 26.4 needs Loom 1.19); gradlew reads that version from gradle-wrapper.properties.

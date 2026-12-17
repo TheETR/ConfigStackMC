@@ -3,15 +3,13 @@
 package io.github.configstackmc.paper;
 
 import io.github.configstackmc.common.CatalogItem;
-import io.github.configstackmc.common.Categories;
-import io.github.configstackmc.common.CategoryReport;
 import io.github.configstackmc.common.ConfigLogger;
-import io.github.configstackmc.common.ItemIds;
 import io.github.configstackmc.common.StackConfig;
 import io.github.configstackmc.common.StackConfigParser;
+import io.github.configstackmc.common.StackPanel;
 import io.github.configstackmc.common.StackRules;
+import io.github.configstackmc.common.StackTools;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.command.Command;
@@ -19,6 +17,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -26,13 +26,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -53,6 +50,7 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
     private InventoryGuard guard;
     /** Raises slots above 64 before Minecraft 1.20.5; null on newer servers. */
     private LegacySlotLimits slotLimits;
+    private final StackTools tools = new StackTools(new PaperHost());
 
     @Override
     public void onEnable() {
@@ -71,6 +69,7 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
         getLogger().info("Changing stack sizes through " + applier.describe() + ".");
         guard = new InventoryGuard(this);
         getServer().getPluginManager().registerEvents(guard, this);
+        getServer().getPluginManager().registerEvents(new PanelMenu.Events(this), this);
 
         saveDefaultConfigFile();
         reloadRules();
@@ -168,66 +167,69 @@ public final class ConfigStackMcPlugin extends JavaPlugin implements CommandExec
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 0) return false;
-        switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "reload":
-                if (!sender.hasPermission("configstack.reload")) return noPerm(sender);
-                reloadRules();
-                sender.sendMessage(ChatColor.GREEN + "ConfigStackMC reloaded: " + rules.size() + " items have a custom stack size.");
-                return true;
-            case "info":
-                if (args.length < 2) return false;
-                if (!sender.hasPermission("configstack.info")) return noPerm(sender);
-                info(sender, args[1]);
-                return true;
-            case "categories": {
-                if (!sender.hasPermission("configstack.info")) return noPerm(sender);
-                List<String> lines = args.length > 1
-                    ? CategoryReport.members(args[1], catalog)
-                    : CategoryReport.overview(catalog);
-                for (String line : lines) sender.sendMessage(line);
-                return true;
-            }
-            default:
-                return false;
-        }
-    }
-
-    private boolean noPerm(CommandSender s) {
-        s.sendMessage(ChatColor.RED + "You do not have permission.");
+        tools.run(new BukkitSender(sender), args);
         return true;
-    }
-
-    private void info(CommandSender s, String raw) {
-        try {
-            String id = ItemIds.normalize(raw);
-            Material mat = materialsById.get(id);
-            if (mat == null) {
-                s.sendMessage(ChatColor.RED + "Unknown item: " + id);
-                return;
-            }
-            Optional<StackRules.Match> match = rules.forItem(id);
-            int now = mat.getMaxStackSize();
-            s.sendMessage(ChatColor.YELLOW + "Item: " + id);
-            s.sendMessage("Configured stack size: " + CategoryReport.source(rules, id));
-            s.sendMessage("Stack size on this server now: " + now);
-            s.sendMessage("Modified by ConfigStackMC: " + match.isPresent());
-        } catch (Exception e) {
-            s.sendMessage(ChatColor.RED + String.valueOf(e.getMessage()));
-        }
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command c, String a, String[] args) {
-        if (args.length == 1) return filter(Arrays.asList("reload", "info", "categories"), args[0]);
-        if (args.length == 2 && args[0].equalsIgnoreCase("categories")) return filter(Categories.names(), args[1]);
-        return Collections.emptyList();
+        return tools.complete(new BukkitSender(s), args);
     }
 
-    private static List<String> filter(Collection<String> options, String typed) {
-        String prefix = typed.toLowerCase(Locale.ROOT);
-        List<String> out = new ArrayList<>();
-        for (String option : options) if (option.startsWith(prefix)) out.add(option);
-        return out;
+    /** What /configstack needs from the server: the config file and the items. */
+    private final class PaperHost implements StackTools.Host {
+        @Override public String readConfig() throws IOException {
+            return new String(Files.readAllBytes(configPath()), StandardCharsets.UTF_8);
+        }
+        @Override public void writeConfig(String text) throws IOException {
+            Files.write(configPath(), text.getBytes(StandardCharsets.UTF_8));
+        }
+        @Override public void reload() { reloadRules(); }
+        @Override public StackConfig config() { return config; }
+        @Override public StackRules rules() { return rules; }
+        @Override public List<CatalogItem> catalog() { return catalog; }
+        @Override public int serverLimit() { return applier.maxStackSize(); }
+        @Override public String serverLimitReason() { return applier.limitReason(); }
+        @Override public int currentSize(String itemId) {
+            Material material = materialsById.get(itemId);
+            if (material == null) return -1;
+            Optional<StackRules.Match> match = rules.forItem(itemId);
+            return match.isPresent() ? match.get().maxStackSize() : material.getMaxStackSize();
+        }
+    }
+
+    /** A player, the console or a command block typing /configstack. */
+    private final class BukkitSender implements StackTools.Sender {
+        private final CommandSender sender;
+
+        BukkitSender(CommandSender sender) {
+            this.sender = sender;
+        }
+
+        @Override public void send(String message) { sender.sendMessage(message); }
+        @Override public boolean has(String permission) { return sender.hasPermission(permission); }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public String heldItem() {
+            if (!(sender instanceof Player)) return null;
+            Player player = (Player) sender;
+            ItemStack item;
+            try {
+                item = player.getInventory().getItemInMainHand();
+            } catch (LinkageError e) {
+                // Minecraft 1.8 has one hand.
+                item = player.getItemInHand();
+            }
+            if (item == null || item.getType() == Material.AIR) return null;
+            return ItemNames.id(item.getType());
+        }
+
+        @Override
+        public boolean openPanel(StackPanel panel) {
+            if (!(sender instanceof Player)) return false;
+            PanelMenu.open(panel, (Player) sender, materialsById);
+            return true;
+        }
     }
 }

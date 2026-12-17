@@ -7,11 +7,14 @@ authors: [TheETR]
 website: https://github.com/TheETR/ConfigStackMC
 commands:
   configstack:
-    description: Reload ConfigStackMC, inspect an item, or list item categories.
-    usage: /configstack <reload|info|categories> [item or category]
+    description: Change, inspect and reload stack sizes in game, or open the settings panel.
+    usage: /configstack <set|reset|info|list|search|menu|undo|limit|categories|reload|help>
     aliases: [stacks, cs]
 permissions:
   configstack.reload:
     default: op
   configstack.info:
     default: true
+  configstack.edit:
+    description: Change stack sizes with /configstack set, reset, undo, limit and the settings panel.
+    default: op

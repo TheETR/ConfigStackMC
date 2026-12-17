@@ -67,6 +67,34 @@ async function checkLimits (cmd) {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${result.name}: ${result.detail}`)
 }
 
+// The in-game tools: /cs set, reset, undo and limit change the config file and apply at once.
+async function checkTools (cmd) {
+  const configured = async item => {
+    const match = (await cmd(`cs info minecraft:${item}`)).match(/Configured stack size: (\d+|not configured)/)
+    return match ? match[1] : 'no answer'
+  }
+  const steps = [
+    ['cs set minecraft:egg 32', 'egg', '32'],
+    ['cs set egg +4', 'egg', '36'],
+    ['cs undo', 'egg', '32'],
+    ['cs reset egg', 'egg', 'not configured'],
+    ['cs set category potions 8', 'potion', '8'],
+    ['cs reset category potions', 'potion', 'not configured']
+  ]
+  for (const [command, item, wanted] of steps) {
+    const answer = await cmd(command)
+    const got = await configured(item)
+    const ok = got === wanted
+    results.push({ name: `/${command} gives ${item} ${wanted}`, ok, detail: `${got}; ${answer.replace(/\s+/g, ' ').slice(0, 160)}` })
+    console.log(`${ok ? 'PASS' : 'FAIL'} /${command}: ${item} is ${got}, expected ${wanted}`)
+  }
+  const tooBig = await cmd('cs set minecraft:egg 5000000')
+  const refused = /from 1 to/.test(tooBig) && (await configured('egg')) === 'not configured'
+  results.push({ name: '/cs set refuses sizes above the limit', ok: refused, detail: tooBig.replace(/\s+/g, ' ').slice(0, 200) })
+  console.log(`${refused ? 'PASS' : 'FAIL'} /cs set refuses sizes above the limit: ${tooBig.replace(/\s+/g, ' ').slice(0, 200)}`)
+}
+
+
 async function main () {
   const rcon = await connectRcon()
   const cmd = text => rcon.send(text)
@@ -78,6 +106,7 @@ async function main () {
   if (!require('minecraft-protocol').supportedVersions.includes(CLIENT_VERSION) && !require('minecraft-data')(CLIENT_VERSION)) {
     await checkCommands(cmd)
     await checkLimits(cmd)
+    await checkTools(cmd)
     const ok = results.every(r => r.ok)
     require('fs').writeFileSync('results.json', JSON.stringify({ server: SERVER_VERSION, client: CLIENT_VERSION, results }, null, 2))
     await rcon.end()
@@ -199,6 +228,7 @@ async function main () {
   await cmd('gamerule doTileDrops true')
   await checkCommands(cmd)
   await checkLimits(cmd)
+  await checkTools(cmd)
 
   // A big stack: the server must keep every snowball, and on Fabric they must sit in one slot.
   {
@@ -219,6 +249,41 @@ async function main () {
     }
     results.push({ name: 'Give 200 snowballs (big stack)', ok, detail })
     console.log(`${ok ? 'PASS' : 'FAIL'} Give 200 snowballs (big stack): ${detail}`)
+  }
+
+
+  // The settings panel: an ordinary chest whose clicks change stack sizes, with nothing in the player's game.
+  {
+    let ok = false
+    let detail = ''
+    try {
+      await reset()
+      await cmd(`op ${NAME}`)
+      await cmd(`give ${NAME} minecraft:egg 1`); await settle()
+      const opened = new Promise((resolve, reject) => { bot.once('windowOpen', resolve); setTimeout(() => reject(new Error('the panel did not open within 10 s')), 10000) })
+      bot.chat('/cs menu')
+      const window = await opened
+      await sleep(500)
+      const configuredEgg = async () => ((await cmd('cs info minecraft:egg')).match(/Configured stack size: (\d+|not configured)/) || [])[1]
+      const own = window.slots.findIndex((s, i) => i >= window.inventoryStart && s && s.name === 'egg')
+      await click(own); await sleep(500)
+      const afterAdd = await configuredEgg()
+      const icon = window.slots.findIndex((s, i) => i < window.inventoryStart && s && s.name === 'egg')
+      await click(icon); await sleep(500)
+      const afterClick = await configuredEgg()
+      rawClick(icon, 0, 4); await sleep(700)
+      const afterDrop = await configuredEgg()
+      const eggs = await serverCount('egg')
+      bot.closeWindow(window); await settle()
+      ok = afterAdd === '16' && afterClick === '17' && afterDrop === 'not configured' && eggs === 1
+      detail = `slots ${window.slots.length}, add: ${afterAdd}, left click: ${afterClick}, Q: ${afterDrop}, eggs kept: ${eggs}`
+    } catch (error) {
+      detail = `error: ${error.message}`
+    }
+    await cmd('cs reset minecraft:egg')
+    await cmd(`deop ${NAME}`)
+    results.push({ name: 'Settings panel changes sizes with clicks', ok, detail })
+    console.log(`${ok ? 'PASS' : 'FAIL'} Settings panel changes sizes with clicks: ${detail}`)
   }
 
   await scenario('Pick up a 64 stack and drop it on a small stack (cursor merge)', 'ender_pearl', 70, async () => {

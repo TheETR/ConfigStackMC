@@ -17,6 +17,8 @@ exclude = ["1.12", "1.12.1"]
 title = "{{name}} v{{version}}, MC {{span}}{{latest}}"
 latest_label = " (latest)"
 batch_size = 8
+# The part of CHANGELOG.md for each plugin version goes into its releases (and store uploads).
+changelog = "CHANGELOG.md"
 
 [[note]]
 when = "<1.20.5"
@@ -83,10 +85,10 @@ missing = "Paper has no build for this Minecraft version yet. The Paper jar is a
 check = ["1.8.8", "1.12.2"]
 
 # On every test server, check that the plugin found where the server keeps stack sizes and that its
-# command knows the items.
+# commands know the items and can change a stack size in game.
 [target.smoke]
-commands = ["configstack info minecraft:ender_pearl"]
-expect = ["Changing stack sizes through", "config lines covering", "Item: minecraft:ender_pearl"]
+commands = ["configstack info minecraft:ender_pearl", "cs set minecraft:egg 32"]
+expect = ["Changing stack sizes through", "config lines covering", "Item: minecraft:ender_pearl", "egg now stacks to 32"]
 
 # A Fabric jar per Minecraft version. Versions whose jars are the same code share one release.
 [[target]]
@@ -133,3 +135,14 @@ fabric_api = "0.28.5+1.15"
 [[target.variant]]
 when = "<26.1"
 project = "fabric-legacy"
+
+# Modrinth: every new jar goes up to the ConfigStackMC project with its Minecraft versions, loaders
+# and the changelog. Off until the project exists and the MODRINTH_TOKEN secret is set; then remove
+# the # in front of the lines below. The page text is in docs/modrinth.md.
+#[upload.modrinth]
+#project = "configstackmc"
+#
+#[[upload.modrinth.dependency]]
+#project = "fabric-api"
+#type = "required"
+#targets = ["fabric"]

@@ -2,17 +2,23 @@
 
 package io.github.configstackmc.fabric;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.github.configstackmc.common.CatalogItem;
-import io.github.configstackmc.common.CategoryReport;
 import io.github.configstackmc.common.ConfigLogger;
-import io.github.configstackmc.common.ItemIds;
+import io.github.configstackmc.common.StackPanel;
 import io.github.configstackmc.common.StackConfig;
 import io.github.configstackmc.common.StackConfigParser;
 import io.github.configstackmc.common.StackRules;
+import io.github.configstackmc.common.StackTools;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -23,7 +29,9 @@ import net.minecraft.commands.arguments.StringArgument;
 //#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 //#if MC >= 1.19
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -69,6 +77,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 /**
  * The Fabric side of ConfigStackMC, one source for every Minecraft version from 1.14.4 to 26.x.
@@ -105,6 +115,7 @@ public final class ConfigStackMcMod implements ModInitializer {
     private static volatile List<CatalogItem> catalog = Collections.emptyList();
     /** Final stack size per item object, so the hot getMaxStackSize path is a single map lookup. */
     private static volatile Map<Item, Integer> sizes = Collections.emptyMap();
+    private static volatile Map<String, Item> itemsById = Collections.emptyMap();
     /** The largest configured stack size, so containers know how far to raise their own limit. */
     private static volatile int largest = 0;
     /** Set once the game has bound item tags; before that, tag lines simply match nothing yet. */
@@ -144,41 +155,111 @@ public final class ConfigStackMcMod implements ModInitializer {
         //#endif
     }
 
-    private static ArgumentType<String> oneWord() {
-        //#if MC >= 26.4
-        return StringArgument.word();
-        //#else
-        return StringArgumentType.word();
-        //#endif
-    }
+    /** Every /configstack command; the same code runs on Paper. */
+    private static final StackTools TOOLS = new StackTools(new FabricHost());
 
     /** Adds /configstack to the game's command list (Fabric API on 1.19+, CommandsMixin before). */
-    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralCommandNode<CommandSourceStack> command = dispatcher.register(Commands.literal("configstack")
-            .then(Commands.literal("reload").executes(context -> {
-                load();
-                send(context.getSource(), "ConfigStackMC reloaded: " + rules.size() + " items have a custom stack size.", true);
-                return 1;
-            }))
-            .then(Commands.literal("info")
-                .then(Commands.argument("item", greedyText()).executes(context -> {
-                    sendInfo(context.getSource(), StringArgumentType.getString(context, "item"));
-                    return 1;
-                })))
-            .then(Commands.literal("categories")
-                .executes(context -> {
-                    sendLines(context.getSource(), CategoryReport.overview(catalog));
-                    return 1;
-                })
-                .then(Commands.argument("name", oneWord()).executes(context -> {
-                    sendLines(context.getSource(),
-                        CategoryReport.members(StringArgumentType.getString(context, "name"), catalog));
-                    return 1;
-                })))
-        );
+    public static void registerCommands(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        // Changing stack sizes needs the same rights as /gamerule; reading them is open to everyone.
+        final Predicate<CommandSourceStack> canEdit = source -> {
+            CommandNode<CommandSourceStack> gamerule = dispatcher.getRoot().getChild("gamerule");
+            return gamerule == null ? source.getEntity() == null : gamerule.getRequirement().test(source);
+        };
+        Command<CommandSourceStack> help = context -> run(context.getSource(), "", canEdit);
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("configstack").executes(help);
+        // One literal per first word, so Tab offers them on every version, and the rest as free text.
+        for (final String word : StackTools.WORDS) {
+            RequiredArgumentBuilder<CommandSourceStack, String> rest = Commands.argument("args", greedyText());
+            // From 26.4 on, only the game's own suggestion types are allowed, so item names are not
+            // offered there; the words above still are.
+            //#if MC < 26.4
+            rest = rest.suggests((context, builder) -> suggest(context.getSource(), word, builder, canEdit));
+            //#endif
+            root.then(Commands.literal(word)
+                .executes(context -> run(context.getSource(), word, canEdit))
+                .then(rest.executes(context -> run(context.getSource(), word + " " + StringArgumentType.getString(context, "args"), canEdit))));
+        }
+        LiteralCommandNode<CommandSourceStack> command = dispatcher.register(root);
         // Short forms: /cs and /stacks work exactly like /configstack.
-        dispatcher.register(Commands.literal("cs").redirect(command));
-        dispatcher.register(Commands.literal("stacks").redirect(command));
+        dispatcher.register(Commands.literal("cs").executes(help).redirect(command));
+        dispatcher.register(Commands.literal("stacks").executes(help).redirect(command));
+    }
+
+    private static int run(CommandSourceStack source, String line, Predicate<CommandSourceStack> canEdit) {
+        String trimmed = line.trim();
+        TOOLS.run(new FabricSender(source, canEdit), trimmed.isEmpty() ? new String[0] : trimmed.split("\\s+"));
+        return 1;
+    }
+
+    private static CompletableFuture<Suggestions> suggest(CommandSourceStack source, String word, SuggestionsBuilder builder,
+                                                         Predicate<CommandSourceStack> canEdit) {
+        String typed = builder.getRemaining();
+        SuggestionsBuilder last = builder.createOffset(builder.getStart() + typed.lastIndexOf(' ') + 1);
+        for (String option : TOOLS.complete(new FabricSender(source, canEdit), (word + " " + typed).split(" ", -1))) last.suggest(option);
+        return last.buildFuture();
+    }
+
+    /** What /configstack needs from the game: the config file and the items. */
+    private static final class FabricHost implements StackTools.Host {
+        @Override public String readConfig() throws IOException {
+            return new String(Files.readAllBytes(configPath()), StandardCharsets.UTF_8);
+        }
+        @Override public void writeConfig(String text) throws IOException {
+            Files.write(configPath(), text.getBytes(StandardCharsets.UTF_8));
+        }
+        @Override public void reload() { load(); }
+        @Override public StackConfig config() { return config; }
+        @Override public StackRules rules() { return rules; }
+        @Override public List<CatalogItem> catalog() { return catalog; }
+        @Override public int serverLimit() { return MAX_STACK_SIZE; }
+        @Override public String serverLimitReason() {
+            return "ConfigStackMC on Fabric allows at most " + MAX_STACK_SIZE + " items per stack.";
+        }
+        @Override public int currentSize(String itemId) {
+            Item item = item(itemId);
+            if (item == null) return -1;
+            Integer configured = sizes.get(item);
+            return configured != null ? configured : defaultMaxStackSize(item);
+        }
+    }
+
+    /** A player, the console or a command block typing /configstack. */
+    private static final class FabricSender implements StackTools.Sender {
+        private final CommandSourceStack source;
+        private final Predicate<CommandSourceStack> canEdit;
+
+        FabricSender(CommandSourceStack source, Predicate<CommandSourceStack> canEdit) {
+            this.source = source;
+            this.canEdit = canEdit;
+        }
+
+        @Override public void send(String message) { ConfigStackMcMod.send(source, message, false); }
+
+        @Override public boolean has(String permission) {
+            return permission.equals(StackTools.PERM_INFO) || canEdit.test(source);
+        }
+
+        @Override public String heldItem() {
+            if (!(source.getEntity() instanceof ServerPlayer)) return null;
+            ItemStack stack = ((ServerPlayer) source.getEntity()).getMainHandItem();
+            return stack.isEmpty() ? null : idOf(stack.getItem());
+        }
+
+        @Override public boolean openPanel(StackPanel panel) {
+            if (!(source.getEntity() instanceof ServerPlayer)) return false;
+            PanelMenu.open(panel, (ServerPlayer) source.getEntity());
+            return true;
+        }
+    }
+
+    /** Sends the open container and the cursor to the player again, after a click the server refused. */
+    static void resync(ServerPlayer player) {
+        if (player.containerMenu == null) return;
+        //#if MC >= 1.17
+        player.containerMenu.sendAllDataToRemote();
+        //#else
+        player.refreshContainer(player.containerMenu, player.containerMenu.getItems());
+        //#endif
     }
 
     /** True while any item has a stack size from the config. */
@@ -201,8 +282,12 @@ public final class ConfigStackMcMod implements ModInitializer {
         return sizes.get(item);
     }
 
+    private static Path configPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".yml");
+    }
+
     public static void load() {
-        Path path = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + ".yml");
+        Path path = configPath();
         try {
             if (Files.notExists(path)) {
                 Files.createDirectories(path.getParent());
@@ -244,6 +329,7 @@ public final class ConfigStackMcMod implements ModInitializer {
         for (int size : newSizes.values()) newLargest = Math.max(newLargest, size);
 
         catalog = Collections.unmodifiableList(items);
+        itemsById = byId;
         rules = resolved;
         sizes = newSizes;
         largest = newLargest;
@@ -257,7 +343,7 @@ public final class ConfigStackMcMod implements ModInitializer {
         //#endif
     }
 
-    private static String idOf(Item item) {
+    static String idOf(Item item) {
         //#if MC >= 1.19.3
         return BuiltInRegistries.ITEM.getKey(item).toString();
         //#else
@@ -307,7 +393,7 @@ public final class ConfigStackMcMod implements ModInitializer {
         };
     }
 
-    private static Component text(String message) {
+    static Component text(String message) {
         //#if MC >= 1.19
         return Component.literal(message);
         //#else
@@ -315,7 +401,7 @@ public final class ConfigStackMcMod implements ModInitializer {
         //#endif
     }
 
-    private static void send(CommandSourceStack source, String message, boolean tellOperators) {
+    static void send(CommandSourceStack source, String message, boolean tellOperators) {
         Component component = text(message);
         //#if MC >= 1.20
         source.sendSuccess(() -> component, tellOperators);
@@ -324,33 +410,8 @@ public final class ConfigStackMcMod implements ModInitializer {
         //#endif
     }
 
-    private static void sendLines(CommandSourceStack source, List<String> lines) {
-        for (String line : lines) send(source, line, false);
-    }
-
-    private static void sendInfo(CommandSourceStack source, String raw) {
-        try {
-            String id = ItemIds.normalize(raw);
-            Item item = findItem(id);
-            if (item == null) {
-                source.sendFailure(text("Unknown item: " + id));
-                return;
-            }
-            int vanilla = defaultMaxStackSize(item);
-            Integer configured = sizes.get(item);
-            send(source, "Item: " + id, false);
-            send(source, "Configured stack size: " + CategoryReport.source(rules, id), false);
-            send(source, "Vanilla/default stack size: " + vanilla, false);
-            send(source, "Modified by ConfigStackMC: " + (configured != null && configured != vanilla), false);
-        } catch (Exception exception) {
-            source.sendFailure(text(String.valueOf(exception.getMessage())));
-        }
-    }
-
-    private static Item findItem(String id) {
-        for (Item item : itemRegistry()) {
-            if (idOf(item).equals(id)) return item;
-        }
-        return null;
+    /** The item with this id, or null. */
+    static Item item(String id) {
+        return itemsById.get(id);
     }
 }

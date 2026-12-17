@@ -22,14 +22,14 @@
 </p>
 
 <p align="center">
-  <strong>Change the max stack size of any Minecraft item with one simple config file.</strong>
+  <strong>Change the max stack size of any Minecraft item, in game or with one simple config file.</strong>
   <br>
   by <a href="https://github.com/TheETR">TheETR</a>
 </p>
 
 ---
 
-ConfigStackMC is a Paper and Spigot plugin and a Fabric mod that changes how many items fit in one stack. Let ender pearls, snowballs, eggs, potions or totems stack to 64, raise blocks and ingots to 99, go up to 1,000,000 with the Fabric mod, or lower anything you like. You can set sizes item by item, by category or by item tag, and modded items work the same way.
+ConfigStackMC is a Paper and Spigot plugin and a Fabric mod that changes how many items fit in one stack. Let ender pearls, snowballs, eggs, potions or totems stack to 64, raise blocks and ingots to 99, go up to 1,000,000 with the Fabric mod, or lower anything you like. You can set sizes item by item, by category or by item tag, and modded items work the same way. Change them in game with `/cs set` or the `/cs menu` settings panel, and the config file is updated for you.
 
 It runs on Paper, Spigot and Purpur servers from Minecraft 1.13 up (1.8.8 to 1.12.2 in testing), and as a Fabric mod in singleplayer and on Fabric servers from 1.14.4 up. Items you leave out of the config keep their normal stack size.
 
@@ -60,7 +60,7 @@ Every Minecraft version has its own release on the **Releases** page:
 
 **https://github.com/TheETR/ConfigStackMC/releases**
 
-Find the release whose title has your Minecraft version, for example `ConfigStackMC v1.1.0, MC 1.21.4 (latest)`. Minecraft versions that work with exactly the same files share one release, so `ConfigStackMC v1.1.0, MC 1.21–1.21.1 (latest)` is the one for both 1.21 and 1.21.1. Every release also lists its Minecraft versions in the notes, like `1.21` `1.21.1`, so the search box on the Releases page finds them.
+Find the release whose title has your Minecraft version, for example `ConfigStackMC v1.4.0, MC 1.21.4 (latest)`. Minecraft versions that work with exactly the same files share one release, so `ConfigStackMC v1.4.0, MC 1.21–1.21.1 (latest)` is the one for both 1.21 and 1.21.1. Every release also lists its Minecraft versions in the notes, like `1.21` `1.21.1`, so the search box on the Releases page finds them.
 
 `(latest)` marks the newest ConfigStackMC version. Releases of older ConfigStackMC versions stay up for anyone who needs them. Releases marked `[Legacy]` are from before every Minecraft version had its own release.
 
@@ -290,24 +290,52 @@ Paper does not have true Fabric/Forge mod items. Custom items added by Paper plu
 
 ## ⌨️ Commands
 
+You can change every stack size in game, without opening the config file. Each command writes the change to the config, keeps your comments, and applies it right away.
+
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/configstack reload` | `configstack.reload` | Reloads the config and reapplies rules |
-| `/configstack info <item>` | `configstack.info` | Shows an item's stack size and which config line set it |
-| `/configstack categories [name]` | `configstack.info` | Lists every category, or the items in one |
-| `/cs`, `/stacks` | same permissions | Short forms of `/configstack`, on Paper and Fabric (`/cs reload`, `/cs info ender_pearl`) |
+| `/cs set <amount>` | `configstack.edit` | Sets the stack size of the item in your hand |
+| `/cs set <item> <amount>` | `configstack.edit` | Sets one item, also from the console. `+8` or `-8` changes it by that much |
+| `/cs set category <name> <amount>` | `configstack.edit` | Sets a whole [category](#categories) |
+| `/cs set tag <tag> <amount>` | `configstack.edit` | Sets every item in an item tag |
+| `/cs reset [item]` | `configstack.edit` | Takes an item's line out of the config (the item in your hand without a name); `reset category <name>` and `reset tag <tag>` work too |
+| `/cs menu` | `configstack.edit` | Opens the settings panel (below) |
+| `/cs undo` | `configstack.edit` | Takes back the last change, up to 20 steps |
+| `/cs limit [amount]` | `configstack.info` to see, `configstack.edit` to change | Shows or changes the top stack size (`max-allowed-stack-size`) |
+| `/cs info [item]` | `configstack.info` | Shows an item's stack size and which config line set it (the item in your hand without a name) |
+| `/cs list [page]` | `configstack.info` | Lists every line of the config that changes a stack size |
+| `/cs search <text>` | `configstack.info` | Finds items by part of their name and shows their stack sizes |
+| `/cs categories [name]` | `configstack.info` | Lists every category, or the items in one |
+| `/cs reload` | `configstack.reload` | Reads the config file again after you edited it by hand |
+| `/configstack`, `/stacks` | same permissions | Long forms of `/cs`; `/cs` alone shows the list of commands |
+
+Every command completes with Tab: item names, categories, tags and fitting amounts. On Paper the permissions above work with any permissions plugin (`configstack.edit` and `configstack.reload` default to operators). On Fabric, reading is open to everyone and changing needs the same rights as `/gamerule`.
 
 Examples:
 
 ```text
-/configstack reload
-/configstack info ender_pearl
-/configstack info minecraft:totem_of_undying
-/configstack categories shulker_boxes
+/cs set 16
+/cs set ender_pearl 64
+/cs set totem_of_undying +3
+/cs set category potions 16
+/cs info
+/cs search wool
+/cs undo
 ```
 
+### 🎛️ Settings panel
+
+`/cs menu` opens a chest with every item that has a custom stack size, each showing its size:
+
+- **Left click** +1, **right click** -1, **shift-click** +16 / -16
+- **Q** (drop key) takes the item's line out of the config
+- **Click an item in your own inventory** to add it to the panel
+- The bottom row switches to **Categories**, turns pages, and has **Undo** and **Reload**
+
+The panel is an ordinary chest made by the server, so on Fabric players don't need the mod to use it.
+
 > [!IMPORTANT]
-> After using `/configstack reload` (or `/cs reload`), some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
+> After a change, some existing stacks may not update instantly. Reopen the inventory, reconnect, or restart the server/singleplayer world if needed.
 
 ---
 
@@ -386,7 +414,7 @@ Releases are made by [VersionLoom](https://github.com/TheETR/VersionLoom), set u
 
 1. **Check what is missing.** Asks Mojang, Paper, Fabric and this repository's releases which Minecraft versions have no release for the current plugin version yet. On a normal day nothing is missing and the run stops here, after a few seconds (GitHub bills it as one minute).
 2. **Build.** Only when something is missing. The Paper jar is built once. Fabric jars are built in batches of up to 8 Minecraft versions per job, one after another, so that each job's setup is paid once per batch rather than once per version.
-3. **Publish.** Releases are created from the oldest Minecraft version to the newest. A version joins the release of the version before it only if its Fabric jar is exactly the same code (and Paper is the same); otherwise it gets its own release. Release titles look like `ConfigStackMC v1.1.0, MC 1.21–1.21.1 (latest)`.
+3. **Publish.** Releases are created from the oldest Minecraft version to the newest. A version joins the release of the version before it only if its Fabric jar is exactly the same code (and Paper is the same); otherwise it gets its own release. Release titles look like `ConfigStackMC v1.4.0, MC 1.21–1.21.1 (latest)`.
 
 A run that stops halfway is not a problem: the next run sees what was published and only does the rest. A new hotfix whose Fabric API is not out yet waits up to two weeks, so it can join its sibling's release instead of being published without a Fabric jar. If Paper is missing for a version, the release is made with what exists, and the missing jar is added later automatically.
 
