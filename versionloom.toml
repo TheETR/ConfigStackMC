@@ -95,7 +95,7 @@ expect = ["Changing stack sizes through", "config lines covering", "Item: minecr
 id = "fabric"
 platform = "fabric"
 build = "per-version"
-label = "Fabric (singleplayer or server)"
+label = "Fabric"
 install_to = "mods/"
 loaders = ["fabric"]
 minimum = "1.14.4"
@@ -111,7 +111,7 @@ command = """chmod +x ./gradlew && ./gradlew :{{project}}:clean :{{project}}:bui
 artifact = "{{project}}/build/libs/*.jar"
 exclude = ["*-sources.jar", "*-dev.jar"]
 patch = "fabric.mod.json"
-requirements = "Fabric needs Fabric Loader {{fabric_loader}} or newer, Fabric API for the same Minecraft version and Java {{java}} or newer."
+requirements = "The Fabric mod works in singleplayer and on servers. It requires Fabric Loader {{fabric_loader}} or newer, Fabric API for the same Minecraft version and Java {{java}} or newer."
 missing = "There is no Fabric jar yet: {{reason}}. It is added to this release automatically once it is out."
 failed = "There is no Fabric jar for this Minecraft version: its build failed. The Paper jar is not affected."
 
