@@ -63,6 +63,7 @@ jobs:
         uses: TheETR/VersionLoom@v3
         with:
           command: check
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           config: versionloom.toml
           rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild || '' }}
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

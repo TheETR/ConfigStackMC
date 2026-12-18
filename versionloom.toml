@@ -142,13 +142,10 @@ card = ".github/compatibility.svg"
 badge = ".github/compatibility-badge.svg"
 credit = true
 
-# Modrinth: every new jar goes up to the ConfigStackMC project with its Minecraft versions, loaders
-# and the changelog. Off until the project exists and the MODRINTH_TOKEN secret is set; then remove
-# the # in front of the lines below. The page text is in docs/modrinth.md.
-#[upload.modrinth]
-#project = "configstackmc"
-#
-#[[upload.modrinth.dependency]]
-#project = "fabric-api"
-#type = "required"
-#targets = ["fabric"]
+[upload.modrinth]
+project = "configstackmc"
+
+[[upload.modrinth.dependency]]
+project = "fabric-api"
+type = "required"
+targets = ["fabric"]
