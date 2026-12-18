@@ -117,6 +117,7 @@ Every Minecraft version, and what is known about it: green loaded on a real serv
 
 | Minecraft | Paper, Spigot or Purpur server | Fabric (singleplayer or server) | Download |
 | --- | --- | --- | --- |
+| 26.4.1 | ✅ | ✅ | [v1.4.0-mc26.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.4) |
 | 26.4 | ✅ | ✅ | [v1.4.0-mc26.4](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.4) |
 | 26.3 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
 | 26.2 | ✅ | ✅ | [v1.4.0-mc26.1.1](https://github.com/TheETR/ConfigStackMC/releases/tag/v1.4.0-mc26.1.1) |
